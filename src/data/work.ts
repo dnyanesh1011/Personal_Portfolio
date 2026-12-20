@@ -4,7 +4,7 @@ export const work = [
     stack: "React Native · TypeScript · Expo · Firebase",
     summary: "Track income, spending and savings across personal wallets.",
     detail: "I reworked Aayush Bharti’s Finote to store money in integer minor units, apply balance changes atomically and reject edits based on stale transaction revisions. I also worked on account isolation, privacy controls and rendering performance during chart interactions. The Phase 2 development baseline covered 317 automated tests and 58 physical acceptance cases. Production security hardening is ongoing.",
-    link: "https://github.com/AayushBharti/finote-app", label: "Original project by Aayush Bharti",
+    link: "https://github.com/dnyanesh1011/finote-app", label: "Original project by Aayush Bharti",
     status: "Private redevelopment",
   },
   {
