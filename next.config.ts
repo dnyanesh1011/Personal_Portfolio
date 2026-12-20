@@ -1,20 +1,12 @@
-import type { NextConfig } from "next"
-import { createMDX } from "fumadocs-mdx/next"
+import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  allowedDevOrigins: ["172.30.225.204", "192.168.1.8"],
-
-  images: {
-    formats: ["image/webp"],
-    minimumCacheTTL: 2678400,
-    localPatterns: [
-      { pathname: "/assets/projects/**" },
-      { pathname: "/assets/writing/**" },
-      { pathname: "/assets/avatar/**" },
-    ],
+const config: NextConfig = {
+  devIndicators: false,
+  async redirects() {
+    return [
+      { source: "/blogs/:path+", destination: "/", permanent: false },
+      { source: "/sponsors", destination: "/", permanent: false },
+    ]
   },
 }
-
-const withMDX = createMDX()
-
-export default withMDX(nextConfig)
+export default config

@@ -1,0 +1,73 @@
+.work > div { min-width: 0; border-right: var(--line); }
+.archive .work > div { border: var(--line); }
+.project { display: flex; flex-direction: column; min-height: 448px; gap: 5px; padding: 12px; font-size: 14px; line-height: 20px; }
+.project-link { display: block; }
+.project-title { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; }
+.project-title h3 { font-size: 20px; font-weight: 600; line-height: 28px; }
+.project small { display: block; color: var(--secondary); font-size: 12px; line-height: 16px; }
+.project > p { color: var(--secondary); }
+.project summary { color: var(--secondary); font-size: 12px; padding: 3px 0; }
+.card-actions { display: flex; align-items: center; margin-top: auto; min-height: 52px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.tags li { padding: 4px 8px; border: 1px dotted var(--rule); border-radius: 4px; background: var(--shade); font-size: 12px; line-height: 16px; }
+.card-actions a { flex: none; display: grid; place-items: center; border-radius: 6px; width: 40px; height: 40px; color: var(--secondary); transition: color .1s, background-color .1s; }
+.card-actions a:is(:hover,:focus-visible) { color: var(--ink); background: var(--shade); }
+.shot {
+  --accent: #38bdf8;
+  position: relative; height: 232px; overflow: hidden; border-radius: 6px;
+  background: linear-gradient(to bottom right, white, var(--accent), #020617) #e5e5e5;
+  transition: background-color .9s var(--standard);
+}
+.dark .shot { background-color: #171717; }
+.finote { --accent: #a3e635; }
+.tdrive { --accent: #3b82f6; }
+.deployx { --accent: #f97316; }
+.typescrape { --accent: #fb7185; }
+.blitz-ai { --accent: #a78bfa; }
+.screen {
+  box-sizing: content-box; position: absolute; bottom: -20px; right: -52px;
+  width: min(100%, 360px); height: 198px; border: 5px solid #fff4;
+  border-radius: 12px; overflow: hidden; box-shadow: 0 10px 24px #0003;
+  transition: right .2s var(--standard), bottom .2s var(--standard);
+}
+.screen img { object-fit: cover; object-position: top; border-radius: 7px; }
+.finote .screen img { object-fit: contain; background: white; padding-inline-end: 40px; }
+.screen > div { display: flex; align-items: center; justify-content: center; gap: 10px; height: 100%; padding-right: 44px; font-size: 24px; font-weight: 600; }
+.canvasflow .screen > div { background: radial-gradient(#bfc2cc 1px,transparent 1px) 0 0/15px 15px #f3f3ff; color: #413698; }
+.blitz-ai .screen > div { background: #161925; color: #caff7f; font-family: monospace; }
+:is(.canvasflow,.blitz-ai) .screen { bottom: -40px; }
+.overlay { position: absolute; inset: 0; pointer-events: none; }
+.ribbon { position: absolute; right: -72px; top: 40px; rotate: 45deg; overflow: hidden; background: #fcd34d; color: black; padding: 3px 80px; border: 1px dashed #777; font-size: 12px; font-weight: 600; }
+.ribbon i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #059669; margin-right: 6px; }
+.ribbon::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 64px; background: linear-gradient(90deg,transparent,#fff9,transparent); transform: skewX(-20deg); translate: -100%; transition: translate 1s var(--out); }
+.stickers { position: absolute; display: flex; align-items: center; top: 14px; left: 14px; gap: 6px; pointer-events: auto; }
+.stickers svg { fill: #236dd9; color: white; width: 42px; height: 42px; filter: drop-shadow(0 3px 3px #0004); }
+.stickers svg:first-child { transition: rotate .3s var(--out), scale .3s var(--out), transform .35s cubic-bezier(.34,1.56,.64,1), filter .35s; }
+.stickers svg + svg { width: 28px; opacity: 0; scale: .75; translate: -8px; transition: all .3s var(--out) 75ms; }
+.selection { position: absolute; inset: 1px; border: 1px solid var(--accent); opacity: 0; transition: opacity .2s var(--standard); }
+.selection b, .pointer-art b { display: block; background: var(--accent); color: #111; font: bold 9px/16px monospace; width: max-content; padding-inline: 6px; }
+.selection i { width: 6px; height: 6px; background: var(--paper); border: 1px solid var(--accent); position: absolute; top: -2px; left: -2px; }
+.selection i:nth-last-child(-n+2) { top: auto; bottom: -2px; }
+.selection i:nth-child(odd) { left: auto; right: -2px; }
+.pointer-art { position: absolute; top: -40px; left: -40px; opacity: 0; transition: all .7s var(--out); }
+.pointer-art svg { fill: var(--accent); color: white; rotate: -15deg; }
+.pointer-art b { translate: 8px; border-radius: 3px; }
+.viewfinder { position: absolute; inset: 16px; display: flex; justify-content: space-between; padding: 0 20px; color: white; font: 9px monospace; opacity: 0; transition: opacity .3s var(--standard); }
+.viewfinder::before { content: ""; position: absolute; inset: 0; border: 2px solid white; mask: linear-gradient(to right,black 12px, transparent 12px calc(100% - 12px),black 0),linear-gradient(black 12px,transparent 12px calc(100% - 12px),black 0); mask-composite: intersect; }
+.viewfinder::after { content: "+"; position: absolute; top: 50%; left: 50%; font: 20px monospace; color: #111; }
+.viewfinder span:first-child::before { content: "●"; color: #fe1234; animation: loading-pulse 2s infinite; margin-right: 5px; }
+:is(.project-link:focus-visible, .shot:is(:hover,:active)) {
+  & .screen { right: -40px; bottom: -12px; }
+  & :is(.canvasflow,.blitz-ai) .screen, &:is(.canvasflow,.blitz-ai) .screen { bottom: -28px; }
+  & .ribbon::after { translate: 350px; }
+  & .stickers svg:first-child { rotate: -3deg; scale: 1.05; }
+  & .stickers svg + svg { opacity: 1; scale: 1; translate: 0; }
+  & :is(.selection,.viewfinder) { opacity: 1; }
+  & .pointer-art { opacity: 1; left: 45%; top: 35%; }
+}
+.stickers svg:first-child:hover, .project-link:focus-visible .stickers svg:first-child {
+  transform: perspective(600px) rotateX(10deg) rotateY(-10deg) translateY(-8px) scale(1.08);
+  filter: drop-shadow(0 20px 25px rgb(0 0 0 / .35));
+}
+@media(max-width:767px) { #projects .work > div { border-right: none; } .project { min-height: 439px; gap: 3px; } }
+@media(max-width:639px) { .tags li { font-size: 11px; } }

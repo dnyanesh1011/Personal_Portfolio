@@ -1,0 +1,20 @@
+/* One timeline per route mount. No observer or replay on scroll. */
+@keyframes portfolio-rise {
+  from { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sequence > :not(script, style, link) {
+    animation: portfolio-rise 700ms cubic-bezier(.16,1,.3,1) calc(50ms + var(--order, 0) * 80ms) backwards;
+  }
+  .sequence > :nth-child(2) { --order: 1; }
+  .sequence > :nth-child(3) { --order: 2; }
+  .sequence > :nth-child(4) { --order: 3; }
+  .sequence > :nth-child(5) { --order: 4; }
+  .sequence > :nth-child(6) { --order: 5; }
+  .sequence > :nth-child(7) { --order: 6; }
+  .sequence > :nth-child(8) { --order: 7; }
+  .sequence > :nth-child(9) { --order: 8; }
+  .sequence > :nth-child(10) { --order: 9; }
+  .sequence > :nth-child(n+11) { --order: 10; }
+}

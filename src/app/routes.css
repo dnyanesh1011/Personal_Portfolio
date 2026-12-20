@@ -1,0 +1,49 @@
+.frame.archive { padding: 84px 20px 0; min-height: 100vh; display: flex; flex-direction: column; }
+.archive .work { margin: 24px -12px; }
+.archive .work > div { border: var(--line); }
+.archive footer { margin-top: auto; }
+.back { display: flex; width: fit-content; gap: 6px; align-items: center; color: var(--secondary); text-transform: uppercase; font: 12px monospace; letter-spacing: .08em; min-height: 32px; }
+.back:hover { color: var(--ink); }
+.back svg { transition: translate .3s; }
+.back:hover svg { translate: -4px; }
+.route-title { padding: 24px 0; }
+.route-title h1 { margin: 0 0 10px; }
+.route-title p,.message p,.empty { color: var(--secondary); line-height: 1.6; font-size: 14px; }
+.empty { padding: 24px 0; border-top: var(--line); }
+.archive .row svg { transition: translate .15s var(--standard); }
+.archive .row:hover svg { translate: 2px -2px; }
+.archive section:last-of-type { margin-bottom: 32px; }
+.rail { display: flex; overflow-x: auto; gap: 16px; padding: 16px; scrollbar-width: none; cursor: grab; user-select: none; }
+.rail:active { cursor: grabbing; }
+.rail a { flex: none; width: 280px; height: 126px; padding: 16px; border-radius: 10px; border: 1px solid var(--rule); background: var(--shade); transition: background-color .3s var(--standard),border-color .3s var(--standard); }
+.rail a:is(:hover,:focus-visible) { background: color-mix(in srgb, var(--ink) 5%, transparent); border-color: color-mix(in srgb, var(--ink) 20%, transparent); }
+.rail strong { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+.rail p { margin-top: 10px; font-size: 12px; line-height: 18px; }
+.pause { float: right; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 6px; }
+.reach > div { min-height: 240px; display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: center; text-align: center; padding: 12px; }
+.reach p { max-width: 440px; font-size: 21px; letter-spacing: -.025em; }
+.pill { display: flex; align-items: center; justify-content: center; height: 44px; width: 192px; gap: 8px; font-weight: 600; color: var(--paper); background: var(--ink); border: 1px solid transparent; box-shadow: 0 4px 14px #0001; border-radius: 999px; overflow: hidden; position: relative; transition: scale .2s var(--standard); }
+.dark .pill { box-shadow: 0 4px 14px #ffffff0f; }
+.pill::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 60%; background: linear-gradient(90deg,transparent,color-mix(in srgb,var(--paper) 17%,transparent),transparent); transform: skewX(-25deg); translate: -180%; transition: translate .7s var(--out); }
+.pill svg { transition: translate .2s var(--standard); }
+.pill:is(:hover,:focus-visible) { scale: 1.03; background: var(--ink); }
+.pill:is(:hover,:focus-visible)::before { translate: 280%; }
+.pill:is(:hover,:focus-visible) svg { translate: 4px; }
+.pill:active { scale: .97; }
+.signature { min-height: 263px; text-align: center; display: grid; align-content: center; gap: 20px; padding: 24px; }
+.signature p { font-size: 30px; font-style: italic; line-height: 1.625; letter-spacing: .025em; }
+.signature figcaption { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 10px; font-weight: 700; color: var(--secondary); letter-spacing: .25em; text-transform: uppercase; }
+.signature figcaption::before,.signature figcaption::after { content: ""; width: 32px; height: 1px; background: var(--rule); }
+.message { display: grid; gap: 24px; padding-block: 24px 48px; }
+.message label { font-size: 14px; font-weight: 500; }
+.message input,.message textarea { display: block; padding: 8px 4px; width: 100%; border-bottom: 1px solid var(--rule); transition: border-color .2s; }
+.message :is(input,textarea):focus { border-color: var(--ink); outline-offset: 4px; }
+.message a { text-decoration: underline; }
+@media(max-width:767px) {
+  .signature { min-height: 266px; }
+  .signature p { font-size: 20px; }
+  .reach > div { min-height: 212px; }
+  .message .pill { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) { .pause { display: none; } }

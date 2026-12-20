@@ -1,0 +1,45 @@
+﻿.gallery { display: grid; grid-template-columns: repeat(auto-fit,minmax(144px,1fr)); justify-items: center; gap: 20px; padding-block: 24px; }
+.book,.poster { display: block; position: relative; width: min(100%,192px); aspect-ratio: 2/3; perspective: 1000px; }
+.binding,.binding i,.cover { position: absolute; inset: 0; transition: transform .5s var(--out); transform-style: preserve-3d; }
+.binding i,.cover { transform-origin: left; border-radius: 0 6px 6px 0; box-shadow: 0 3px 8px #0003; }
+.binding i { inset: 6px 4px 6px 10%; background: #e5e5e5; transform: translateZ(2px); }
+.binding i:nth-child(2) { background: #eee; transform: translateZ(4px); }
+.binding i:nth-child(3) { background: #f5f5f5; transform: translateZ(6px); }
+.cover { overflow: hidden; transform: translateZ(8px); }
+.book:is(:hover,:focus-visible) .binding { transform: rotateY(-12deg); }
+.book:is(:hover,:focus-visible) i:nth-child(1) { transform: rotateY(-6deg) translateZ(2px) translateX(4px); transition-delay: 50ms; }
+.book:is(:hover,:focus-visible) i:nth-child(2) { transform: rotateY(-12deg) translateZ(4px) translateX(8px); transition-delay: 75ms; }
+.book:is(:hover,:focus-visible) i:nth-child(3) { transform: rotateY(-18deg) translateZ(6px) translateX(12px); transition-delay: 100ms; }
+.book:is(:hover,:focus-visible) .cover { transform: rotateY(-30deg) translateZ(8px); }
+.gallery img,.sketches img { width: 100%; height: 100%; object-fit: cover; transition: scale .5s, opacity .5s; }
+.gallery > :is(:hover,:focus-visible) img { scale: 1.1; }
+.gallery > * > span { position: absolute; inset: auto 0 0; padding: 36px 12px 12px; color: white; background: linear-gradient(transparent,#000b); opacity: 0; translate: 0 6px; transition: all .3s; }
+.gallery > :is(:hover,:focus-visible) > span { opacity: 1; translate: 0; }
+.cover::after { content: ""; position: absolute; inset: 0; background: black; opacity: 0; transition: opacity .15s; }
+.book:is(:hover,:focus-visible) .cover::after { opacity: .3; }
+.sketches { columns: 2; gap: 20px; }
+.sketches button,.poster,.zoom { display: block; overflow: hidden; border-radius: 5px; }
+.sketches button { margin: 0 auto 20px; border: var(--line); break-inside: avoid; }
+.sketches img { height: auto; }
+.sketches button:first-child img { scale: 1.03; }
+.sketches button:is(:hover,:focus-visible) img { scale: 1.05; }
+.sketches button:first-child:is(:hover,:focus-visible) img { scale: 1.08; }
+:is(.sketches,.poster) img:not(.loaded) { opacity: 0; }
+dialog { margin: auto; background: transparent; color: var(--ink); }
+dialog::backdrop { background: #0009; }
+.viewer { max-width: 576px; padding: 16px; background: var(--paper); }
+.viewer button:first-child { float: right; }
+.zoom img { max-height: 55vh; object-fit: contain; transition: scale .3s; cursor: zoom-in; }
+.zoom[aria-pressed=true] img { scale: 1.5; cursor: zoom-out; }
+.story { position: relative; padding: 20px; border: var(--line); border-radius: 12px; }
+.story::before { content: ""; inset: 0; position: absolute; pointer-events: none; background: radial-gradient(240px at var(--x) var(--y),currentColor,transparent); opacity: 0; transition: opacity .3s; }
+.story:hover::before { opacity: .06; }
+.story button { float: right; }
+.story button span { display: block; }
+.story ul { overflow: hidden; }
+.story a { display: inline-block; padding-block: 10px; transition: translate .3s; }
+.story a:hover { translate: 4px; }
+.preview { position: fixed; top: 0; left: 0; overflow: hidden; z-index: 55; pointer-events: none; }
+.preview img { transition: scale .35s; }
+.story:hover .preview img { scale: 1.07; }
+@media(max-width:639px) { .preview { display: none; } }
