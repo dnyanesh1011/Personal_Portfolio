@@ -13,6 +13,8 @@ import "./collections.css"
 import "./page-background.css"
 import { Header } from "@/components/Header"
 import { GlobalAntigravityBackground } from "@/components/GlobalAntigravityBackground"
+import { Analytics } from "@vercel/analytics/next"
+import { SpeedInsights } from "@vercel/speed-insights/next"
 
 const inter = localFont({ src: "../fonts/inter.woff2", weight: "100 900" })
 const serif = localFont({ src: "../fonts/instrument.woff2", variable: "--display" })
@@ -36,6 +38,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {children}
         </div>
       </ThemeProvider>
+      <Analytics />
+      <SpeedInsights />
     </body>
   </html>
 }
