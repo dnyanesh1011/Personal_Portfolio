@@ -2,10 +2,10 @@
 .stack h2 small { font: 10px monospace; color: var(--secondary); white-space: nowrap; }
 .stack .filters { display: flex; gap: 4px; position: absolute; top: 11px; right: 12px; }
 .stack button { font-size: 12px; font-weight: 600; line-height: 16px; padding: 4px 10px; border-radius: 4px; border: 1px solid transparent; color: var(--secondary); transition: all .2s var(--standard); }
-.stack button:is(:hover,[aria-pressed=true]) { color: var(--ink); border-color: var(--rule); background: var(--shade); box-shadow: 0 1px 2px #0001; }
+.stack button:is(:hover,[aria-pressed=true]) { color: var(--ink); border-color: var(--control-rule); background: var(--shade); box-shadow: 0 1px 2px #0001; }
 .stack button:hover { scale: 1.02; }
 .stack ul { display: flex; align-content: flex-start; flex-wrap: wrap; padding: 16px 12px 24px; gap: 8px; min-height: 180px; }
-.stack li a { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; padding: 3px 9px; color: var(--secondary); border: 1px solid var(--rule); border-radius: 4px; transition: color .1s var(--standard),background-color .1s var(--standard); }
+.stack li a { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; padding: 3px 9px; color: var(--secondary); border: 1px solid var(--control-rule); border-radius: 4px; transition: color .1s var(--standard),background-color .1s var(--standard); }
 .stack li svg { transition: color .2s var(--standard); }
 .stack li a:is(:hover,:active,:focus-visible) { color: var(--ink); background: var(--shade); }
 .stack li a:is(:hover,:active,:focus-visible) svg { color: var(--brand); }
@@ -23,17 +23,17 @@
 .calendar-rail, .chart-placeholder { margin-inline: 12px; height: 162px; overflow-x: auto; scrollbar-width: none; }
 .calendar { width: max-content; padding: 8px; margin: auto; font-size: 12px; }
 .calendar text { fill: currentColor; }
-.calendar [data-level] { fill: var(--cell); background: var(--cell); stroke: #8881; }
-[data-level="0"] { --cell: #ebebeb; }
-[data-level="1"] { --cell: #adadad; }
-[data-level="2"] { --cell: #848484; }
-[data-level="3"] { --cell: #4a4a4a; }
-[data-level="4"] { --cell: #1a1a1a; }
-.dark [data-level="0"] { --cell: #1a1a1a; }
-.dark [data-level="1"] { --cell: #525252; }
-.dark [data-level="2"] { --cell: #8c8c8c; }
-.dark [data-level="3"] { --cell: #a7a7a7; }
-.dark [data-level="4"] { --cell: #ebebeb; }
+.calendar [data-level] { fill: var(--cell); background: var(--cell); stroke: var(--control-rule); }
+.calendar [data-level="0"] { --cell: #ebedf0; }
+.calendar [data-level="1"] { --cell: #9be9a8; }
+.calendar [data-level="2"] { --cell: #40c463; }
+.calendar [data-level="3"] { --cell: #30a14e; }
+.calendar [data-level="4"] { --cell: #216e39; }
+.dark .calendar [data-level="0"] { --cell: #161b22; }
+.dark .calendar [data-level="1"] { --cell: #0e4429; }
+.dark .calendar [data-level="2"] { --cell: #006d32; }
+.dark .calendar [data-level="3"] { --cell: #26a641; }
+.dark .calendar [data-level="4"] { --cell: #39d353; }
 .calendar > div, .calendar span { display: flex; align-items: center; gap: 4px; }
 .calendar > div { margin-top: 10px; justify-content: space-between; }
 .calendar i { width: 11px; height: 11px; border-radius: 2px; }

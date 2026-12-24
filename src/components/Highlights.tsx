@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { useReducedMotion } from "framer-motion"
 import { ArrowUpRight, Pause, Play } from "lucide-react"
 import { highlights } from "@/data/highlights"
+import { hapticForPointer } from "@/lib/haptics"
 
 export function Highlights() {
   const ref = useRef<HTMLDivElement>(null)
@@ -24,15 +25,20 @@ export function Highlights() {
       frame = 0
       if (!visible || !rail) return
       if (!held && !cooling && !document.hidden && !rail.matches(":hover, :focus-within")) {
-        rail.scrollLeft += .6
-        wrap()
+        rail.scrollLeft = wrappedPosition(rail.scrollLeft + .6)
       }
       frame = requestAnimationFrame(tick)
     }
+    function wrappedPosition(position: number) {
+      if (position >= width * 2) return position - width
+      if (position < width) return position + width
+      return position
+    }
     function wrap() {
       if (!rail || held) return
-      if (rail.scrollLeft >= width * 2) rail.scrollLeft -= width
-      else if (rail.scrollLeft < width) rail.scrollLeft += width
+      const current = rail.scrollLeft
+      const next = wrappedPosition(current)
+      if (next !== current) rail.scrollLeft = next
     }
     function down(e: PointerEvent) {
       held = true
@@ -80,7 +86,7 @@ export function Highlights() {
   }, [paused, reduced])
   return <section id="highlights">
     <h2>Highlights
-      <button className="pause" aria-label={paused ? "Resume highlights" : "Pause highlights"} onClick={() => setPaused(!paused)}>
+      <button className="pause" aria-label={paused ? "Resume highlights" : "Pause highlights"} onClick={event => { hapticForPointer(event, "selection"); setPaused(!paused) }}>
         {paused ? <Play size={15}/> : <Pause size={15}/>}
       </button>
     </h2>

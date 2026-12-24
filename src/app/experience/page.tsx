@@ -2,8 +2,13 @@ import { ArrowUpRight } from "lucide-react"
 import { Activity } from "@/components/PortfolioControls"
 import { contributions } from "@/data/highlights"
 import { RouteFrame } from "@/components/RouteFrame"
+import { createPageMetadata } from "@/lib/page-metadata"
 
-export const metadata = { title: "Experience | Dnyaneshwar Fulsundar" }
+export const metadata = createPageMetadata({
+  title: "Experience | Dnyaneshwar Fulsundar",
+  description: "Engineering experience, education and open-source contributions by Dnyaneshwar Fulsundar.",
+  path: "/experience",
+})
 
 export default function Experience() {
   return <RouteFrame title="Experience" intro="Engineering work, open-source contributions and education.">

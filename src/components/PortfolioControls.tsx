@@ -1,6 +1,7 @@
 "use client"
 
 import { tone } from "@/lib/tones"
+import { hapticForPointer } from "@/lib/haptics"
 import { useEffect, useState } from "react"
 import type { ProcessedContribution } from "@/lib/github"
 
@@ -51,7 +52,7 @@ export function Stack() {
   return <div className="stack">
     <h2>Tech Stack <small>( <span className="hover">hover</span><span className="tap">tap</span> to play )</small></h2>
     <div className="filters" role="group" aria-label="Filter technologies">
-      {["All", ...Object.keys(groups)].map(name => <button key={name} aria-pressed={name === filter} onClick={() => { tone(); select(name) }}>{name}</button>)}
+      {["All", ...Object.keys(groups)].map(name => <button key={name} aria-pressed={name === filter} onClick={event => { if (name !== filter) hapticForPointer(event, "selection"); tone(); select(name) }}>{name}</button>)}
     </div>
     <ul aria-live="polite">{visible.map((item, i) => {
       const Icon = icons[item] ?? (item === "REST APIs" ? Braces : Database)
@@ -63,9 +64,10 @@ export function Stack() {
         onClick={event => {
           if (event.detail && matchMedia("(hover:none)").matches) {
             event.preventDefault()
+            hapticForPointer(event, "selection")
             play()
           }
-        }}><Icon aria-hidden="true" size={14}/>{item}</a></li>
+        }}><Icon aria-hidden="true" size={14}/>{item === "Go" ? "Go language" : item}</a></li>
     })}</ul>
   </div>
 }

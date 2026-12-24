@@ -1,0 +1,40 @@
+.antigravity {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+  isolation: isolate;
+}
+
+.antigravity__fallback {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  background:
+    radial-gradient(ellipse at 50% 55%, rgb(44 100 237 / 11%), transparent 62%),
+    radial-gradient(ellipse at 88% 22%, rgb(248 66 64 / 7%), transparent 48%),
+    radial-gradient(ellipse at 15% 82%, rgb(255 210 0 / 5%), transparent 45%);
+}
+
+:root:not(.dark) .antigravity__fallback {
+  opacity: 0.4;
+  background:
+    radial-gradient(ellipse at 50% 55%, rgb(44 100 237 / 12%), transparent 62%),
+    radial-gradient(ellipse at 88% 22%, rgb(248 66 64 / 6%), transparent 48%),
+    radial-gradient(ellipse at 15% 82%, rgb(255 210 0 / 7%), transparent 45%);
+}
+
+.antigravity__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.antigravity__canvas.is-failed {
+  opacity: 0;
+}

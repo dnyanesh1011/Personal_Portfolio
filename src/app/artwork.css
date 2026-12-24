@@ -1,9 +1,11 @@
 .work > div { min-width: 0; border-right: var(--line); }
 .archive .work > div { border: var(--line); }
-.project { display: flex; flex-direction: column; min-height: 448px; gap: 5px; padding: 12px; font-size: 14px; line-height: 20px; }
+.project { display: flex; flex-direction: column; min-height: 448px; gap: 8px; padding: 12px; font-size: 14px; line-height: 20px; transition: background-color .2s var(--standard), border-color .2s var(--standard); }
+.archive .project { padding: 16px; }
+.project:is(:hover,:focus-within) { background: var(--shade); }
 .project-link { display: block; }
 .project-title { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; }
-.project-title h3 { font-size: 20px; font-weight: 600; line-height: 28px; }
+.project-title :is(h2,h3) { padding: 0; font-size: 20px; font-weight: 600; line-height: 28px; }
 .project small { display: block; color: var(--secondary); font-size: 12px; line-height: 16px; }
 .project > p { color: var(--secondary); }
 .project summary { color: var(--secondary); font-size: 12px; padding: 3px 0; }

@@ -1,0 +1,42 @@
+:root.dark {
+  --paper: #000;
+}
+
+.site-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--paper);
+  pointer-events: none;
+}
+
+.site-background-field {
+  border-radius: 0;
+}
+
+.site-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Keep the old frame widths while removing the page-wide decorative grid. */
+.frame,
+.bar > div {
+  border-inline-color: transparent;
+}
+
+.bar {
+  background: var(--paper);
+  border-bottom-color: transparent;
+}
+
+.frame section::before,
+.frame section > h2::after,
+.profile::before {
+  display: none;
+}
+
+footer {
+  border-top-color: transparent;
+}

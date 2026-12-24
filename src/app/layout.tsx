@@ -10,7 +10,9 @@ import "./artwork.css"
 import "./stack.css"
 import "./routes.css"
 import "./collections.css"
+import "./page-background.css"
 import { Header } from "@/components/Header"
+import { GlobalAntigravityBackground } from "@/components/GlobalAntigravityBackground"
 
 const inter = localFont({ src: "../fonts/inter.woff2", weight: "100 900" })
 const serif = localFont({ src: "../fonts/instrument.woff2", variable: "--display" })
@@ -27,9 +29,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return <html lang="en" suppressHydrationWarning>
     <body className={inter.className + " " + serif.variable}>
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-        <a href="#main" className="skip">Skip to content</a>
-        <Header/>
-        {children}
+        <GlobalAntigravityBackground />
+        <div className="site-content">
+          <a href="#main" className="skip">Skip to content</a>
+          <Header/>
+          {children}
+        </div>
       </ThemeProvider>
     </body>
   </html>

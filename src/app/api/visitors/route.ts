@@ -1,68 +1,44 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { headers } from 'next/headers'
-import { trackVisit, generateVisitorId, getVisitorStats } from '@/lib/visitors'
+import { trackVisit, getVisitorStats, isVerifiedProductionDeployment } from '@/lib/visitors'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
-function getClientIP(request: NextRequest): string | null {
-  const forwarded = request.headers.get('x-forwarded-for')
-  const realIP = request.headers.get('x-real-ip')
-  
-  if (forwarded) {
-    return forwarded.split(',')[0].trim()
-  }
-  
-  return realIP || null
+const visitorIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+
+function disabledResponse() {
+  return NextResponse.json(
+    { success: false, available: false, reason: 'disabled' },
+    { status: 503 },
+  )
 }
 
 export async function POST(request: NextRequest) {
+  if (!isVerifiedProductionDeployment()) return disabledResponse()
+
+  const body: unknown = await request.json().catch(() => ({}))
+  const visitorId = typeof body === 'object' && body !== null && 'visitorId' in body
+    ? (body as { visitorId?: unknown }).visitorId
+    : undefined
+  if (typeof visitorId !== 'string' || !visitorIdPattern.test(visitorId)) {
+    return NextResponse.json({ success: false, error: 'A valid visitor ID is required' }, { status: 400 })
+  }
+
   try {
-    const body = await request.json().catch(() => ({}))
-    const fingerprint = body.fingerprint as string | undefined
-    
-    const headersList = await headers()
-    const userAgent = headersList.get('user-agent')
-    const ip = getClientIP(request)
-    
-    const visitorId = generateVisitorId(ip, userAgent, fingerprint)
     const data = await trackVisit(visitorId)
-    
-    return NextResponse.json({
-      success: true,
-      uniqueVisitors: data.uniqueVisitors
-    })
-  } catch (error) {
-    console.error('Error tracking visitor:', error)
-    
-    try {
-      const stats = await getVisitorStats()
-      return NextResponse.json({
-        success: true,
-        ...stats
-      })
-    } catch {
-      return NextResponse.json({
-        success: false,
-        uniqueVisitors: 0,
-        error: 'Failed to track visitor'
-      }, { status: 500 })
-    }
+    return NextResponse.json({ success: true, uniqueVisitors: data.uniqueVisitors })
+  } catch {
+    return NextResponse.json({ success: false, error: 'Visitor count unavailable' }, { status: 503 })
   }
 }
 
 export async function GET() {
+  if (!isVerifiedProductionDeployment()) return disabledResponse()
+
   try {
     const stats = await getVisitorStats()
-    return NextResponse.json({
-      success: true,
-      ...stats
-    })
+    return NextResponse.json({ success: true, ...stats })
   } catch {
-    return NextResponse.json({
-      success: false,
-      uniqueVisitors: 0,
-      error: 'Visitor count unavailable'
-    })
+    return NextResponse.json({ success: false, error: 'Visitor count unavailable' }, { status: 503 })
   }
 }

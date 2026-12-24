@@ -11,12 +11,13 @@
 .extra svg { transition: rotate .2s cubic-bezier(.4,0,.2,1); }
 .extra button[aria-expanded=true] svg { rotate: 180deg; }
 #more-links { position: absolute; top: 80%; right: -40px; padding-top: 12px; }
-.popup { width: 128px; border: 1px solid var(--rule); background: #fafafa; border-radius: 6px; padding: 6px; }
+.popup { width: 128px; border: 1px solid var(--control-rule); background: #fafafa; border-radius: 6px; padding: 6px; }
 .dark .popup { background: #121212; }
 .popup a { padding: 6px; border-radius: 4px; }
 .popup a:hover { background: var(--shade); }
-.bar .menu, .bar #mobile-menu, .theme svg:last-child, .dark .theme svg:first-child { display: none; }
-.dark .theme svg:last-child { display: block; }
+.popup .haptics-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 28px; padding: 6px; border-radius: 4px; color: var(--secondary); text-align: left; font-size: 14px; }
+.popup .haptics-toggle:hover { background: var(--shade); }
+.bar .menu, .bar #mobile-menu { display: none; }
 .bar .theme, .bar .menu { height: 36px; width: 36px; justify-content: center; color: var(--ink); border-radius: 6px; }
 .theme svg { width: 19px; }
 .frame h1 { font-size: 36px; }
@@ -24,7 +25,11 @@
 .dark .portrait { border-color: #404040; }
 .portrait img { border-radius: 8px; width: 112px; height: 112px; }
 .identity { min-width: 0; }
-.portrait-toggle { display: grid; place-items: center; width: 32px; height: 32px; margin: -8px 0 0 -8px; border-radius: 6px; }
+.identity { position: relative; }
+.portrait-toggle { position: absolute; left: -8px; top: -24px; z-index: 2; display: grid; place-items: center; width: 32px; height: 32px; padding: 8px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); box-shadow: none; }
+.portrait-toggle:hover { background: transparent; }
+.portrait-glyph { display: block; width: 16px; height: 16px; translate: -1px -1px; fill: currentColor; transition: transform .2s var(--standard); }
+.portrait-glyph.is-alternate { transform: rotate(180deg); }
 .role { position: relative; height: 28px; line-height: 28px; margin-top: 4px; font-size: 18px; font-weight: 600; color: var(--secondary); overflow: hidden; }
 .word { position: absolute; inset: 0; display: flex; gap: 1px; }
 .profile-meta { font-size: 12px; line-height: 16px; margin-top: 2px; font-weight: 600; color: var(--secondary); }
@@ -48,6 +53,7 @@
 }
 @media (max-width: 639px) {
   .profile { gap: 12px; padding-inline: 12px 0; min-height: 156px; }
+  .portrait-toggle { top: -26.5px; }
   .portrait img { width: 100px; height: 100px; }
   .frame h1 { font-size: 23px; }
   .identity { padding-top: 12px; }
@@ -58,6 +64,7 @@
 @media (max-width: 380px) {
   .profile { padding-left: 8px; }
   .profile h1 { font-size: 21px; }
+  .portrait-toggle { left: -4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3,14 +3,19 @@
 import Image from "next/image"
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
-import { Contrast, Eye } from "lucide-react"
+import { Eye } from "lucide-react"
 import { tone } from "@/lib/tones"
+import { hapticForPointer } from "@/lib/haptics"
+import { getOrCreateVisitorId } from "@/lib/visitor-id"
 
 const roles = ["Software Engineer", "Mobile Developer", "Full-stack Developer", "Web Developer"]
 
 function Designation() {
   const [index, setIndex] = useState(0)
-  const reduce = useReducedMotion()
+  const prefersReducedMotion = useReducedMotion()
+  const [hydrated, setHydrated] = useState(false)
+  useEffect(() => setHydrated(true), [])
+  const reduce = hydrated && prefersReducedMotion
   useEffect(() => {
     if (reduce) return
     const timer = setInterval(() => {
@@ -25,9 +30,9 @@ function Designation() {
         initial={reduce ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -5 }} transition={{ duration: reduce ? 0 : .4 }}>
         {Array.from(roles[index], (letter, i) => <motion.span key={i}
-          initial={reduce ? false : { opacity: 0, y: 5, filter: "blur(5px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={{ opacity: 0, y: -5, filter: "blur(5px)" }}
+          initial={reduce ? false : { opacity: 0, y: 5 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -5 }}
           transition={{ duration: reduce ? 0 : .3, delay: reduce ? 0 : i * .03, ease: "easeOut" }}>
           {letter === " " ? "\u00a0" : letter}
         </motion.span>)}
@@ -40,22 +45,43 @@ function Visitors() {
   const [count, setCount] = useState<number | null>()
   const reduce = useReducedMotion()
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_VISITOR_TRACKING_ENABLED !== "true") {
+      setCount(null)
+      return
+    }
+
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 5000)
-    fetch("/api/visitors", { signal: controller.signal, cache: "no-store" })
-      .then(r => r.json())
-      .then(data => setCount(data.success && Number.isSafeInteger(data.uniqueVisitors) ? data.uniqueVisitors : null))
+    const visitorId = getOrCreateVisitorId()
+    if (!visitorId) {
+      setCount(null)
+      clearTimeout(timeout)
+      return () => controller.abort()
+    }
+    fetch("/api/visitors", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ visitorId }),
+      signal: controller.signal,
+      cache: "no-store",
+    })
+      .then(async response => {
+        const data = await response.json()
+        if (!response.ok || !data.success) throw new Error("Visitor count unavailable")
+        return data
+      })
+      .then(data => setCount(Number.isSafeInteger(data.uniqueVisitors) ? data.uniqueVisitors : null))
       .catch(() => setCount(null))
       .finally(() => clearTimeout(timeout))
     return () => { clearTimeout(timeout); controller.abort() }
   }, [])
   const description = count === null ? "Visitor count unavailable" : count === undefined ? "Loading visitors" : count + " visitors"
-  return <div className="visitors" title={description} aria-label={description}>
-    <Eye size={16}/>
+  return <div className="visitors" role="status" title={description} aria-label={description}>
+    <Eye size={16} aria-hidden="true"/>
     <AnimatePresence mode="wait">
       {count === undefined ? <motion.span key="pending" className="skeleton" exit={{ opacity: 0, y: -5 }} transition={{ duration: reduce ? 0 : .2 }}>…</motion.span> :
-        <motion.span key="value" initial={reduce ? false : { opacity: 0, y: 5, filter: "blur(2px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: reduce ? 0 : .35, ease: "easeOut" }}>{count ?? "—"}</motion.span>}
+        <motion.span key="value" initial={reduce ? false : { opacity: 0, y: 5 }}
+          animate={{ opacity: 1, y: 0 }} transition={{ duration: reduce ? 0 : .35, ease: "easeOut" }}>{count ?? "—"}</motion.span>}
     </AnimatePresence>
   </div>
 }
@@ -63,10 +89,16 @@ function Visitors() {
 export function Profile() {
   const [alternate, setAlternate] = useState(false)
   return <div className="profile">
-    <div className="portrait"><Image src={alternate ? "/initials.svg" : "/avatar.webp"} width={112} height={112} alt={alternate ? "DF monogram" : "Dnyaneshwar’s GitHub avatar"}/></div>
+    <div className="portrait"><Image src={alternate ? "/profile-alt.jpg?v=2" : "/avatar.webp"} width={112} height={112} alt={alternate ? "Dnyaneshwar at a beach wearing a hat and sunglasses and holding a coconut" : "Dnyaneshwar’s GitHub avatar"}/></div>
     <div className="identity">
-      <button className="portrait-toggle" aria-label="Switch profile image" aria-pressed={alternate} onClick={() => { tone(); setAlternate(!alternate) }}>
-        <Contrast size={16} style={{ transform: alternate ? "none" : "rotate(180deg)" }}/>
+      <button className="portrait-toggle" aria-label={alternate ? "Show GitHub avatar" : "Show alternate profile image"} aria-pressed={alternate} onClick={event => { hapticForPointer(event, "selection"); tone(); setAlternate(!alternate) }}>
+        <svg aria-hidden="true" viewBox="0 0 30 30" className={alternate ? "portrait-glyph is-alternate" : "portrait-glyph"}>
+          <path d="M3.74,14.44c0-1.52,0.3-2.98,0.89-4.37s1.4-2.58,2.4-3.59s2.2-1.81,3.59-2.4s2.84-0.89,4.37-0.89s2.98,0.3,4.37,0.89
+	s2.59,1.4,3.6,2.4s1.81,2.2,2.4,3.59s0.89,2.84,0.89,4.37s-0.3,2.98-0.89,4.37s-1.4,2.59-2.4,3.6s-2.2,1.81-3.6,2.4
+	s-2.85,0.89-4.37,0.89s-2.98-0.3-4.37-0.89s-2.58-1.4-3.59-2.4s-1.81-2.2-2.4-3.6S3.74,15.97,3.74,14.44z M4.94,14.44
+	c0,1.37,0.27,2.67,0.8,3.91s1.25,2.31,2.15,3.21s1.97,1.61,3.21,2.15s2.54,0.8,3.9,0.8h0.21V4.39h-0.21c-1.36,0-2.66,0.27-3.9,0.8
+	S8.79,6.44,7.89,7.34s-1.61,1.97-2.15,3.21S4.94,13.09,4.94,14.44z"/>
+        </svg>
       </button>
       <h1>Dnyaneshwar Fulsundar</h1>
       <Designation/>
