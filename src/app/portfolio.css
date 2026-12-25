@@ -83,6 +83,8 @@ body { background: var(--paper); color: var(--ink); overflow-x: clip; }
 footer { position: relative; display: grid; place-items: center; text-align: center; min-height: 128px; padding: 24px 16px; border-top: var(--line); color: var(--secondary); font-size: 13px; line-height: 20px; }
 footer .footer-credit, footer .footer-copyright { margin: 0; }
 footer .footer-copyright { margin-top: 6px; }
+footer .footer-credits-link { margin: 5px 0 0; font-size: 11px; }
+footer .footer-credits-link a { color: var(--secondary); text-underline-offset: 3px; }
 .single { min-height: 100vh; padding: 80px 20px; }
 .single h1 { margin: 28px 12px 0; }
 .single .shot { height: clamp(232px,50vw,460px); }

@@ -1,5 +1,11 @@
+import { randomInt } from "node:crypto"
 import { RouteFrame } from "@/components/RouteFrame"
+import { MovieCatalogue } from "@/components/MovieCatalogue"
+import { curatedMovieCatalogue } from "@/data/movie-catalogue"
 import { createPageMetadata } from "@/lib/page-metadata"
+import "./movies.css"
+
+export const dynamic = "force-dynamic"
 
 export const metadata = createPageMetadata({
   title: "Movies | Dnyaneshwar Fulsundar",
@@ -8,6 +14,25 @@ export const metadata = createPageMetadata({
   noindex: true,
 })
 
+function shuffleMovies() {
+  const shuffled = [...curatedMovieCatalogue]
+
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = randomInt(index + 1)
+    const current = shuffled[index]
+    shuffled[index] = shuffled[swapIndex]
+    shuffled[swapIndex] = current
+  }
+
+  return shuffled
+}
+
 export default function Movies() {
-  return <RouteFrame title="Movies" intro="No movie list published yet." />
+  const movies = shuffleMovies()
+
+  return (
+    <RouteFrame title="Movies">
+      <MovieCatalogue movies={movies} />
+    </RouteFrame>
+  )
 }

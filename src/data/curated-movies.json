@@ -1,0 +1,362 @@
+[
+  {
+    "imdbId": "tt1375666",
+    "title": "Inception",
+    "titleType": "Movie",
+    "director": "Christopher Nolan",
+    "year": 2010,
+    "genres": "Adventure, Sci-Fi, Thriller",
+    "imdbRating": 8.8,
+    "numVotes": 2901894,
+    "popularityRank": 1,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 27205,
+      "localPath": "/images/movies/tt1375666.jpg",
+      "matchedTitle": "Inception",
+      "matchedYear": 2010
+    }
+  },
+  {
+    "imdbId": "tt0944947",
+    "title": "Game of Thrones",
+    "titleType": "TV Series",
+    "director": null,
+    "year": 2011,
+    "genres": "Drama, Fantasy",
+    "imdbRating": 9.2,
+    "numVotes": 2695443,
+    "popularityRank": 2,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 1399,
+      "localPath": "/images/movies/tt0944947.jpg",
+      "matchedTitle": "Game of Thrones",
+      "matchedYear": 2011
+    }
+  },
+  {
+    "imdbId": "tt0816692",
+    "title": "Interstellar",
+    "titleType": "Movie",
+    "director": "Christopher Nolan",
+    "year": 2014,
+    "genres": "Adventure, Sci-Fi",
+    "imdbRating": 8.7,
+    "numVotes": 2651207,
+    "popularityRank": 3,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 157336,
+      "localPath": "/images/movies/tt0816692.jpg",
+      "matchedTitle": "Interstellar",
+      "matchedYear": 2014
+    }
+  },
+  {
+    "imdbId": "tt0848228",
+    "title": "The Avengers",
+    "titleType": "Movie",
+    "director": "Joss Whedon",
+    "year": 2012,
+    "genres": "Action, Sci-Fi",
+    "imdbRating": 8.0,
+    "numVotes": 1603785,
+    "popularityRank": 4,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 24428,
+      "localPath": "/images/movies/tt0848228.jpg",
+      "matchedTitle": "The Avengers",
+      "matchedYear": 2012
+    }
+  },
+  {
+    "imdbId": "tt4154796",
+    "title": "Avengers: Endgame",
+    "titleType": "Movie",
+    "director": "Anthony Russo, Joe Russo",
+    "year": 2019,
+    "genres": "Action, Adventure, Sci-Fi",
+    "imdbRating": 8.4,
+    "numVotes": 1527322,
+    "popularityRank": 5,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 299534,
+      "localPath": "/images/movies/tt4154796.jpg",
+      "matchedTitle": "Avengers: Endgame",
+      "matchedYear": 2019
+    }
+  },
+  {
+    "imdbId": "tt1431045",
+    "title": "Deadpool",
+    "titleType": "Movie",
+    "director": "Tim Miller",
+    "year": 2016,
+    "genres": "Action, Comedy, Sci-Fi",
+    "imdbRating": 8.0,
+    "numVotes": 1284561,
+    "popularityRank": 6,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 293660,
+      "localPath": "/images/movies/tt1431045.jpg",
+      "matchedTitle": "Deadpool",
+      "matchedYear": 2016
+    }
+  },
+  {
+    "imdbId": "tt0371746",
+    "title": "Iron Man",
+    "titleType": "Movie",
+    "director": "Jon Favreau",
+    "year": 2008,
+    "genres": "Action, Adventure, Sci-Fi",
+    "imdbRating": 7.9,
+    "numVotes": 1266968,
+    "popularityRank": 7,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 1726,
+      "localPath": "/images/movies/tt0371746.jpg",
+      "matchedTitle": "Iron Man",
+      "matchedYear": 2008
+    }
+  },
+  {
+    "imdbId": "tt0119217",
+    "title": "Good Will Hunting",
+    "titleType": "Movie",
+    "director": "Gus Van Sant",
+    "year": 1997,
+    "genres": "Drama, Romance",
+    "imdbRating": 8.4,
+    "numVotes": 1260241,
+    "popularityRank": 8,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 489,
+      "localPath": "/images/movies/tt0119217.jpg",
+      "matchedTitle": "Good Will Hunting",
+      "matchedYear": 1997
+    }
+  },
+  {
+    "imdbId": "tt1160419",
+    "title": "Dune",
+    "titleType": "Movie",
+    "director": "Denis Villeneuve",
+    "year": 2021,
+    "genres": "Action, Adventure, Drama, Sci-Fi",
+    "imdbRating": 8.0,
+    "numVotes": 1129343,
+    "popularityRank": 9,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 438631,
+      "localPath": "/images/movies/tt1160419.jpg",
+      "matchedTitle": "Dune",
+      "matchedYear": 2021
+    }
+  },
+  {
+    "imdbId": "tt1663202",
+    "title": "The Revenant",
+    "titleType": "Movie",
+    "director": "Alejandro G. Iñárritu",
+    "year": 2015,
+    "genres": "Action, Drama, Western",
+    "imdbRating": 8.0,
+    "numVotes": 972513,
+    "popularityRank": 10,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 281957,
+      "localPath": "/images/movies/tt1663202.jpg",
+      "matchedTitle": "The Revenant",
+      "matchedYear": 2015
+    }
+  },
+  {
+    "imdbId": "tt0480249",
+    "title": "I Am Legend",
+    "titleType": "Movie",
+    "director": "Francis Lawrence",
+    "year": 2007,
+    "genres": "Drama, Horror, Sci-Fi, Thriller",
+    "imdbRating": 7.2,
+    "numVotes": 896307,
+    "popularityRank": 11,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 6479,
+      "localPath": "/images/movies/tt0480249.jpg",
+      "matchedTitle": "I Am Legend",
+      "matchedYear": 2007
+    }
+  },
+  {
+    "imdbId": "tt15239678",
+    "title": "Dune: Part Two",
+    "titleType": "Movie",
+    "director": "Denis Villeneuve",
+    "year": 2024,
+    "genres": "Action, Adventure, Drama, Sci-Fi",
+    "imdbRating": 8.4,
+    "numVotes": 832813,
+    "popularityRank": 12,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 693134,
+      "localPath": "/images/movies/tt15239678.jpg",
+      "matchedTitle": "Dune: Part Two",
+      "matchedYear": 2024
+    }
+  },
+  {
+    "imdbId": "tt0816711",
+    "title": "World War Z",
+    "titleType": "Movie",
+    "director": "Marc Forster",
+    "year": 2013,
+    "genres": "Action, Adventure, Horror, Sci-Fi",
+    "imdbRating": 7.0,
+    "numVotes": 802632,
+    "popularityRank": 13,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 72190,
+      "localPath": "/images/movies/tt0816711.jpg",
+      "matchedTitle": "World War Z",
+      "matchedYear": 2013
+    }
+  },
+  {
+    "imdbId": "tt1074638",
+    "title": "Skyfall",
+    "titleType": "Movie",
+    "director": "Sam Mendes",
+    "year": 2012,
+    "genres": "Action, Adventure, Thriller",
+    "imdbRating": 7.8,
+    "numVotes": 787788,
+    "popularityRank": 14,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 37724,
+      "localPath": "/images/movies/tt1074638.jpg",
+      "matchedTitle": "Skyfall",
+      "matchedYear": 2012
+    }
+  },
+  {
+    "imdbId": "tt1856101",
+    "title": "Blade Runner 2049",
+    "titleType": "Movie",
+    "director": "Denis Villeneuve",
+    "year": 2017,
+    "genres": "Action, Drama, Mystery, Sci-Fi, Thriller",
+    "imdbRating": 8.0,
+    "numVotes": 783678,
+    "popularityRank": 15,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 335984,
+      "localPath": "/images/movies/tt1856101.jpg",
+      "matchedTitle": "Blade Runner 2049",
+      "matchedYear": 2017
+    }
+  },
+  {
+    "imdbId": "tt2085059",
+    "title": "Black Mirror",
+    "titleType": "TV Series",
+    "director": null,
+    "year": 2011,
+    "genres": "Crime, Drama, Mystery, Sci-Fi, Thriller",
+    "imdbRating": 8.7,
+    "numVotes": 757429,
+    "popularityRank": 16,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 42009,
+      "localPath": "/images/movies/tt2085059.jpg",
+      "matchedTitle": "Black Mirror",
+      "matchedYear": 2011
+    }
+  },
+  {
+    "imdbId": "tt6723592",
+    "title": "Tenet",
+    "titleType": "Movie",
+    "director": "Christopher Nolan",
+    "year": 2020,
+    "genres": "Action, Sci-Fi, Thriller",
+    "imdbRating": 7.3,
+    "numVotes": 721197,
+    "popularityRank": 17,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 577922,
+      "localPath": "/images/movies/tt6723592.jpg",
+      "matchedTitle": "Tenet",
+      "matchedYear": 2020
+    }
+  },
+  {
+    "imdbId": "tt4154664",
+    "title": "Captain Marvel",
+    "titleType": "Movie",
+    "director": "Anna Boden, Ryan Fleck",
+    "year": 2019,
+    "genres": "Action, Adventure, Sci-Fi",
+    "imdbRating": 6.7,
+    "numVotes": 683004,
+    "popularityRank": 18,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 299537,
+      "localPath": "/images/movies/tt4154664.jpg",
+      "matchedTitle": "Captain Marvel",
+      "matchedYear": 2019
+    }
+  },
+  {
+    "imdbId": "tt1156398",
+    "title": "Zombieland",
+    "titleType": "Movie",
+    "director": "Ruben Fleischer",
+    "year": 2009,
+    "genres": "Action, Comedy, Horror",
+    "imdbRating": 7.5,
+    "numVotes": 679227,
+    "popularityRank": 19,
+    "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
+    "poster": {
+      "tmdbId": 19908,
+      "localPath": "/images/movies/tt1156398.jpg",
+      "matchedTitle": "Zombieland",
+      "matchedYear": 2009
+    }
+  },
+  {
+    "imdbId": "tt5753856",
+    "title": "Dark",
+    "titleType": "TV Series",
+    "director": null,
+    "year": 2017,
+    "genres": "Crime, Drama, Mystery, Sci-Fi, Thriller",
+    "imdbRating": 8.7,
+    "numVotes": 572827,
+    "popularityRank": 22,
+    "selectionNote": "Editorial diversity pick: within 7% of the raw top-20 vote cutoff, higher IMDb rating, and adds a TV Series while avoiding a second Deadpool entry.",
+    "poster": {
+      "tmdbId": 70523,
+      "localPath": "/images/movies/tt5753856.jpg",
+      "matchedTitle": "Dark",
+      "matchedYear": 2017
+    }
+  }
+]
