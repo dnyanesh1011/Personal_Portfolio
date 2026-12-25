@@ -32,7 +32,7 @@ If none is complete, it throws the existing `VisitorStorageConfigurationError`. 
 
 ## Verification
 
-- Visitor resolver tests (`node --test tests/visitor-redis-config.test.mjs`): 7 passed. Coverage includes the STORAGE, KV, and Upstash pairs; precedence; incomplete pairs; mixed-prefix rejection; safe configuration error; and duplicate-ID idempotency.
+- Visitor tests (`node --test tests/visitor-redis-config.test.mjs`): 8 passed. Coverage includes the STORAGE, KV, and Upstash pairs; precedence; incomplete pairs; mixed-prefix rejection; safe configuration error; duplicate-ID idempotency; and a sanitized DNS-error category.
 - TypeScript (`pnpm exec tsc --noEmit`): passed.
 - Targeted ESLint (`pnpm exec eslint src/lib/visitors.ts tests/visitor-redis-config.test.mjs`): passed.
 - Project lint (`pnpm lint`): passed.
@@ -42,6 +42,8 @@ If none is complete, it throws the existing `VisitorStorageConfigurationError`. 
 
 ## Production status
 
-The previous repair deployment completed, but its live GET `/api/visitors` returned HTTP 503 with `reason: "configuration"` because it did not recognize the Vercel STORAGE-prefixed names. The naming fix is ready for its Git-connected deployment. Its commit hash, deployment ID, live API result, and homepage/browser results will be recorded after the fix is pushed.
+The naming fix commit `8bcfa5543ceb39c96f87bd81e7ef1095495329de` deployed successfully as Vercel deployment `HLJJXy9TMVgp6yzHVJAF4SLvqkUQ`. Its live GET `/api/visitors` changed from `reason: "configuration"` to `reason: "network"`, confirming that the STORAGE-prefixed pair is recognized and a Redis request is attempted. The request still returns HTTP 503, so no real count is available yet.
+
+A follow-up change now maps known network cause codes to safe fixed categories (`dns`, `connection-refused`, `connection-reset`, `timeout`, `tls`, or `invalid-url`) without exposing the cause text or endpoint. It is locally tested and awaits its Git-connected deployment for a more specific production diagnosis.
 
 Production acceptance requires the live API to return HTTP 200 with a persistent integer count. No success is claimed until that is verified.

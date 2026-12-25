@@ -15,11 +15,30 @@ const statsCacheHeaders = { 'Cache-Control': 'private, max-age=15, must-revalida
 
 const visitorIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
+function errorName(error: unknown) {
+  return error && typeof error === 'object' && 'name' in error && typeof error.name === 'string'
+    ? error.name
+    : undefined
+}
+
 function unavailableReason(error: unknown) {
   if (error instanceof VisitorStorageConfigurationError) return 'configuration'
-  if (error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError')) return 'timeout'
-  if (error instanceof Error && error.name === 'UpstashError') return 'redis-rejected'
-  if (error instanceof TypeError) return 'network'
+  const name = errorName(error)
+  if (name === 'AbortError' || name === 'TimeoutError') return 'timeout'
+  if (name === 'UpstashError') return 'redis-rejected'
+  if (name === 'TypeError') {
+    const cause = (error as TypeError & { cause?: unknown }).cause
+    const code = cause && typeof cause === 'object' && 'code' in cause && typeof cause.code === 'string'
+      ? cause.code
+      : undefined
+    if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') return 'dns'
+    if (code === 'ECONNREFUSED') return 'connection-refused'
+    if (code === 'ECONNRESET') return 'connection-reset'
+    if (code === 'ETIMEDOUT') return 'timeout'
+    if (code?.startsWith('CERT_') || code?.startsWith('ERR_TLS')) return 'tls'
+    if (code === 'ERR_INVALID_URL') return 'invalid-url'
+    return 'network'
+  }
   return 'unavailable'
 }
 

@@ -8,7 +8,11 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const ts = require('typescript')
 const source = fs.readFileSync(path.resolve('src/lib/visitors.ts'), 'utf8')
+const routeSource = fs.readFileSync(path.resolve('src/app/api/visitors/route.ts'), 'utf8')
 const compiled = ts.transpileModule(source, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText
+const compiledRoute = ts.transpileModule(routeSource, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText
 
@@ -59,6 +63,33 @@ function loadVisitors(overrides = {}) {
 
   vm.runInNewContext(compiled, context, { filename: 'visitors.js' })
   return { api: moduleRecord.exports, instances, members }
+}
+
+function loadRoute(visitorApi) {
+  const moduleRecord = { exports: {} }
+  const context = {
+    module: moduleRecord,
+    exports: moduleRecord.exports,
+    require(name) {
+      if (name === 'next/server') {
+        return {
+          NextRequest: class {},
+          NextResponse: {
+            json: (body, init = {}) => ({
+              body,
+              status: init.status ?? 200,
+              headers: init.headers ?? {},
+            }),
+          },
+        }
+      }
+      if (name === '@/lib/visitors') return visitorApi
+      throw new Error('Unexpected mocked import')
+    },
+  }
+
+  vm.runInNewContext(compiledRoute, context, { filename: 'visitors-route.js' })
+  return moduleRecord.exports
 }
 
 async function assertSelectedPair(overrides, expected) {
@@ -166,4 +197,23 @@ test('duplicate visitor IDs stay idempotent with the selected Redis pair', async
   assert.equal((await visitors.api.trackVisit(visitorId)).uniqueVisitors, 1)
   assert.equal(visitors.instances.length, 1)
   assert.equal(visitors.members.size, 1)
+})
+
+test('maps DNS failures to a safe API category without exposing error details', async () => {
+  const visitors = loadVisitors()
+  const networkError = vm.runInNewContext(
+    'Object.assign(new TypeError("private network detail"), { cause: { code: "ENOTFOUND", detail: "private host" } })',
+  )
+  const route = loadRoute({
+    VisitorStorageConfigurationError: visitors.api.VisitorStorageConfigurationError,
+    isVerifiedProductionDeployment: () => true,
+    getVisitorStats: async () => { throw networkError },
+    trackVisit: async () => ({ uniqueVisitors: 0 }),
+  })
+
+  const response = await route.GET()
+  assert.equal(response.status, 503)
+  assert.equal(response.body.reason, 'dns')
+  assert.equal(response.headers['Cache-Control'], 'private, no-store, max-age=0')
+  assert.equal(JSON.stringify(response.body).includes('private'), false)
 })
