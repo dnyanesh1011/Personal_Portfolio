@@ -10,12 +10,7 @@
     "numVotes": 2901894,
     "popularityRank": 1,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 27205,
-      "localPath": "/images/movies/tt1375666.jpg",
-      "matchedTitle": "Inception",
-      "matchedYear": 2010
-    }
+    "artworkTheme": "inception-fold"
   },
   {
     "imdbId": "tt0944947",
@@ -28,12 +23,7 @@
     "numVotes": 2695443,
     "popularityRank": 2,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 1399,
-      "localPath": "/images/movies/tt0944947.jpg",
-      "matchedTitle": "Game of Thrones",
-      "matchedYear": 2011
-    }
+    "artworkTheme": "game-of-thrones-ember"
   },
   {
     "imdbId": "tt0816692",
@@ -46,12 +36,7 @@
     "numVotes": 2651207,
     "popularityRank": 3,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 157336,
-      "localPath": "/images/movies/tt0816692.jpg",
-      "matchedTitle": "Interstellar",
-      "matchedYear": 2014
-    }
+    "artworkTheme": "interstellar-orbit"
   },
   {
     "imdbId": "tt0848228",
@@ -60,16 +45,11 @@
     "director": "Joss Whedon",
     "year": 2012,
     "genres": "Action, Sci-Fi",
-    "imdbRating": 8.0,
+    "imdbRating": 8,
     "numVotes": 1603785,
     "popularityRank": 4,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 24428,
-      "localPath": "/images/movies/tt0848228.jpg",
-      "matchedTitle": "The Avengers",
-      "matchedYear": 2012
-    }
+    "artworkTheme": "avengers-celestial"
   },
   {
     "imdbId": "tt4154796",
@@ -82,12 +62,7 @@
     "numVotes": 1527322,
     "popularityRank": 5,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 299534,
-      "localPath": "/images/movies/tt4154796.jpg",
-      "matchedTitle": "Avengers: Endgame",
-      "matchedYear": 2019
-    }
+    "artworkTheme": "endgame-prism"
   },
   {
     "imdbId": "tt1431045",
@@ -96,16 +71,11 @@
     "director": "Tim Miller",
     "year": 2016,
     "genres": "Action, Comedy, Sci-Fi",
-    "imdbRating": 8.0,
+    "imdbRating": 8,
     "numVotes": 1284561,
     "popularityRank": 6,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 293660,
-      "localPath": "/images/movies/tt1431045.jpg",
-      "matchedTitle": "Deadpool",
-      "matchedYear": 2016
-    }
+    "artworkTheme": "deadpool-signal"
   },
   {
     "imdbId": "tt0371746",
@@ -118,12 +88,7 @@
     "numVotes": 1266968,
     "popularityRank": 7,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 1726,
-      "localPath": "/images/movies/tt0371746.jpg",
-      "matchedTitle": "Iron Man",
-      "matchedYear": 2008
-    }
+    "artworkTheme": "iron-man-forge"
   },
   {
     "imdbId": "tt0119217",
@@ -136,12 +101,7 @@
     "numVotes": 1260241,
     "popularityRank": 8,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 489,
-      "localPath": "/images/movies/tt0119217.jpg",
-      "matchedTitle": "Good Will Hunting",
-      "matchedYear": 1997
-    }
+    "artworkTheme": "goodwill-horizon"
   },
   {
     "imdbId": "tt1160419",
@@ -150,16 +110,11 @@
     "director": "Denis Villeneuve",
     "year": 2021,
     "genres": "Action, Adventure, Drama, Sci-Fi",
-    "imdbRating": 8.0,
+    "imdbRating": 8,
     "numVotes": 1129343,
     "popularityRank": 9,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 438631,
-      "localPath": "/images/movies/tt1160419.jpg",
-      "matchedTitle": "Dune",
-      "matchedYear": 2021
-    }
+    "artworkTheme": "dune-desert"
   },
   {
     "imdbId": "tt1663202",
@@ -168,16 +123,11 @@
     "director": "Alejandro G. Iñárritu",
     "year": 2015,
     "genres": "Action, Drama, Western",
-    "imdbRating": 8.0,
+    "imdbRating": 8,
     "numVotes": 972513,
     "popularityRank": 10,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 281957,
-      "localPath": "/images/movies/tt1663202.jpg",
-      "matchedTitle": "The Revenant",
-      "matchedYear": 2015
-    }
+    "artworkTheme": "revenant-winter"
   },
   {
     "imdbId": "tt0480249",
@@ -190,12 +140,7 @@
     "numVotes": 896307,
     "popularityRank": 11,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 6479,
-      "localPath": "/images/movies/tt0480249.jpg",
-      "matchedTitle": "I Am Legend",
-      "matchedYear": 2007
-    }
+    "artworkTheme": "legend-eclipse"
   },
   {
     "imdbId": "tt15239678",
@@ -208,12 +153,7 @@
     "numVotes": 832813,
     "popularityRank": 12,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 693134,
-      "localPath": "/images/movies/tt15239678.jpg",
-      "matchedTitle": "Dune: Part Two",
-      "matchedYear": 2024
-    }
+    "artworkTheme": "dune-ochre"
   },
   {
     "imdbId": "tt0816711",
@@ -222,16 +162,11 @@
     "director": "Marc Forster",
     "year": 2013,
     "genres": "Action, Adventure, Horror, Sci-Fi",
-    "imdbRating": 7.0,
+    "imdbRating": 7,
     "numVotes": 802632,
     "popularityRank": 13,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 72190,
-      "localPath": "/images/movies/tt0816711.jpg",
-      "matchedTitle": "World War Z",
-      "matchedYear": 2013
-    }
+    "artworkTheme": "world-war-z-crimson"
   },
   {
     "imdbId": "tt1074638",
@@ -244,12 +179,7 @@
     "numVotes": 787788,
     "popularityRank": 14,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 37724,
-      "localPath": "/images/movies/tt1074638.jpg",
-      "matchedTitle": "Skyfall",
-      "matchedYear": 2012
-    }
+    "artworkTheme": "skyfall-noir"
   },
   {
     "imdbId": "tt1856101",
@@ -258,16 +188,11 @@
     "director": "Denis Villeneuve",
     "year": 2017,
     "genres": "Action, Drama, Mystery, Sci-Fi, Thriller",
-    "imdbRating": 8.0,
+    "imdbRating": 8,
     "numVotes": 783678,
     "popularityRank": 15,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 335984,
-      "localPath": "/images/movies/tt1856101.jpg",
-      "matchedTitle": "Blade Runner 2049",
-      "matchedYear": 2017
-    }
+    "artworkTheme": "blade-runner-neon"
   },
   {
     "imdbId": "tt2085059",
@@ -280,12 +205,7 @@
     "numVotes": 757429,
     "popularityRank": 16,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 42009,
-      "localPath": "/images/movies/tt2085059.jpg",
-      "matchedTitle": "Black Mirror",
-      "matchedYear": 2011
-    }
+    "artworkTheme": "black-mirror-glass"
   },
   {
     "imdbId": "tt6723592",
@@ -298,12 +218,7 @@
     "numVotes": 721197,
     "popularityRank": 17,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 577922,
-      "localPath": "/images/movies/tt6723592.jpg",
-      "matchedTitle": "Tenet",
-      "matchedYear": 2020
-    }
+    "artworkTheme": "tenet-axis"
   },
   {
     "imdbId": "tt4154664",
@@ -316,12 +231,7 @@
     "numVotes": 683004,
     "popularityRank": 18,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 299537,
-      "localPath": "/images/movies/tt4154664.jpg",
-      "matchedTitle": "Captain Marvel",
-      "matchedYear": 2019
-    }
+    "artworkTheme": "captain-marvel-solar"
   },
   {
     "imdbId": "tt1156398",
@@ -334,12 +244,7 @@
     "numVotes": 679227,
     "popularityRank": 19,
     "selectionNote": "Selected from the global ranking by IMDb Num Votes; rating breaks vote-count ties.",
-    "poster": {
-      "tmdbId": 19908,
-      "localPath": "/images/movies/tt1156398.jpg",
-      "matchedTitle": "Zombieland",
-      "matchedYear": 2009
-    }
+    "artworkTheme": "zombieland-citrus"
   },
   {
     "imdbId": "tt5753856",
@@ -352,11 +257,6 @@
     "numVotes": 572827,
     "popularityRank": 22,
     "selectionNote": "Editorial diversity pick: within 7% of the raw top-20 vote cutoff, higher IMDb rating, and adds a TV Series while avoiding a second Deadpool entry.",
-    "poster": {
-      "tmdbId": 70523,
-      "localPath": "/images/movies/tt5753856.jpg",
-      "matchedTitle": "Dark",
-      "matchedYear": 2017
-    }
+    "artworkTheme": "dark-umbra"
   }
 ]

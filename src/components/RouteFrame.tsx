@@ -4,8 +4,7 @@ import { ArrowLeft } from "lucide-react"
 export function Footer() {
   const year = new Date().getUTCFullYear()
   return <footer><div><p className="footer-credit">Designed &amp; Developed by <strong>Dnyaneshwar Fulsundar</strong></p>
-    <p className="footer-copyright">© {year} All rights reserved.</p>
-    <p className="footer-credits-link"><Link href="/credits">Credits</Link></p></div></footer>
+    <p className="footer-copyright">© {year} All rights reserved.</p></div></footer>
 }
 
 export function RouteFrame({title, intro, children}: {title: string, intro?: string, children?: React.ReactNode}) {

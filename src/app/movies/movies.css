@@ -29,37 +29,124 @@
   background: var(--shade);
 }
 
-.movie-poster--fallback {
-  background: color-mix(in srgb, var(--shade) 75%, var(--paper));
-}
-
-.movie-poster__image {
-  object-fit: cover;
-  transition: transform 500ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.movie-poster__placeholder {
+.movie-artwork {
+  --art-bg: #1a2630;
+  --art-deep: #080d14;
+  --art-mid: #556777;
+  --art-accent: #a98767;
+  --art-light: #efe1c7;
+  --art-form: 50%;
+  --art-left: 18%;
+  --art-top: 12%;
+  --art-size: 74%;
+  --art-turn: -22deg;
+  --art-orbit-turn: 34deg;
+  --art-orbit-shape: 50%;
+  --art-sweep-turn: -28deg;
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 14px;
-  text-align: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding: 14px 12px;
+  color: var(--art-light);
+  background:
+    radial-gradient(ellipse at 72% 22%, color-mix(in srgb, var(--art-accent) 25%, transparent), transparent 42%),
+    linear-gradient(152deg, var(--art-bg), var(--art-deep));
 }
 
-.movie-poster__fallback-title {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.35;
+.movie-artwork::before {
+  position: absolute;
+  top: var(--art-top);
+  left: var(--art-left);
+  width: var(--art-size);
+  aspect-ratio: 1;
+  border-radius: var(--art-form);
+  background: radial-gradient(ellipse at 31% 25%, var(--art-light), var(--art-accent) 19%, var(--art-mid) 57%, transparent 73%);
+  box-shadow: 0 0 42px color-mix(in srgb, var(--art-accent) 30%, transparent);
+  content: "";
+  opacity: 0.78;
+  transform: rotate(var(--art-turn));
+  transition: transform 500ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.movie-poster__fallback-caption {
-  color: var(--secondary);
-  font: 10px/1.4 monospace;
+.movie-artwork::after {
+  position: absolute;
+  top: 47%;
+  left: -34%;
+  width: 168%;
+  height: 22%;
+  border-top: 1px solid color-mix(in srgb, var(--art-light) 38%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--art-light) 24%, transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--art-accent) 35%, transparent), transparent);
+  content: "";
+  opacity: 0.42;
+  transform: rotate(var(--art-sweep-turn));
 }
+
+.movie-artwork__orbit {
+  position: absolute;
+  top: 11%;
+  left: 6%;
+  width: 91%;
+  height: 58%;
+  border: 1px solid color-mix(in srgb, var(--art-light) 42%, transparent);
+  border-radius: var(--art-orbit-shape);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--art-accent) 18%, transparent);
+  transform: rotate(var(--art-orbit-turn));
+}
+
+.movie-artwork__mark {
+  position: absolute;
+  top: 30%;
+  right: 9%;
+  color: var(--art-light);
+  font: 300 clamp(54px, 7vw, 92px)/0.8 var(--display), Georgia, serif;
+  letter-spacing: -0.12em;
+  opacity: 0.18;
+  user-select: none;
+}
+
+.movie-artwork__caption {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 7px;
+}
+
+.movie-artwork__year {
+  color: color-mix(in srgb, var(--art-light) 72%, transparent);
+  font: 10px/1 monospace;
+  letter-spacing: 0.18em;
+}
+
+.movie-artwork__title {
+  color: var(--art-light);
+  font: 500 clamp(14px, 1.2vw, 17px)/1.12 var(--display), Georgia, serif;
+  text-wrap: balance;
+}
+
+.movie-artwork--inception-fold { --art-bg: #1b2939; --art-deep: #080e19; --art-mid: #476674; --art-accent: #b88d62; --art-light: #f0dfbd; --art-form: 42% 58% 55% 45% / 53% 37% 63% 47%; --art-left: 21%; --art-top: 13%; --art-turn: -31deg; --art-orbit-turn: 29deg; --art-orbit-shape: 48% 52% 45% 55% / 32% 61% 39% 68%; --art-sweep-turn: -18deg; }
+.movie-artwork--game-of-thrones-ember { --art-bg: #281a1b; --art-deep: #0c0b10; --art-mid: #74413a; --art-accent: #d17342; --art-light: #f1d5ae; --art-form: 50% 50% 22% 22%; --art-left: 25%; --art-top: 17%; --art-turn: 45deg; --art-orbit-turn: -23deg; --art-orbit-shape: 48% 52% 8% 8%; --art-sweep-turn: 18deg; }
+.movie-artwork--interstellar-orbit { --art-bg: #14212b; --art-deep: #070d15; --art-mid: #476a78; --art-accent: #8eb9c4; --art-light: #e3f0e8; --art-form: 50%; --art-left: 14%; --art-top: 19%; --art-turn: 8deg; --art-orbit-turn: 67deg; --art-orbit-shape: 50%; --art-sweep-turn: -34deg; }
+.movie-artwork--avengers-celestial { --art-bg: #17263d; --art-deep: #080d1a; --art-mid: #3f6684; --art-accent: #779fc2; --art-light: #e5d6bd; --art-form: 50% 50% 50% 12%; --art-left: 20%; --art-top: 15%; --art-turn: -18deg; --art-orbit-turn: 42deg; --art-orbit-shape: 50% 50% 10% 50%; --art-sweep-turn: 24deg; }
+.movie-artwork--endgame-prism { --art-bg: #30202a; --art-deep: #0a0b14; --art-mid: #775069; --art-accent: #cf9870; --art-light: #f1e1c8; --art-form: 30% 70% 46% 54% / 58% 38% 62% 42%; --art-left: 16%; --art-top: 18%; --art-turn: 27deg; --art-orbit-turn: -41deg; --art-orbit-shape: 50%; --art-sweep-turn: -22deg; }
+.movie-artwork--deadpool-signal { --art-bg: #301b20; --art-deep: #09090d; --art-mid: #813737; --art-accent: #d04a43; --art-light: #f2d8cb; --art-form: 50% 50% 8% 8%; --art-left: 24%; --art-top: 12%; --art-turn: -9deg; --art-orbit-turn: 55deg; --art-orbit-shape: 8% 50% 50% 8%; --art-sweep-turn: 35deg; }
+.movie-artwork--iron-man-forge { --art-bg: #29211f; --art-deep: #0b0e12; --art-mid: #745044; --art-accent: #d07a4d; --art-light: #f4d59a; --art-form: 50%; --art-left: 12%; --art-top: 15%; --art-turn: 22deg; --art-orbit-turn: -33deg; --art-orbit-shape: 50% 12% 50% 12%; --art-sweep-turn: -13deg; }
+.movie-artwork--goodwill-horizon { --art-bg: #243126; --art-deep: #0b1211; --art-mid: #536a4e; --art-accent: #bd9c68; --art-light: #efe3c8; --art-form: 45% 55% 60% 40% / 40% 65% 35% 60%; --art-left: 25%; --art-top: 11%; --art-turn: 5deg; --art-orbit-turn: 21deg; --art-orbit-shape: 50%; --art-sweep-turn: 13deg; }
+.movie-artwork--dune-desert { --art-bg: #3b2b20; --art-deep: #100d0b; --art-mid: #92714d; --art-accent: #d1a465; --art-light: #f4e0b3; --art-form: 50% 50% 36% 64% / 54% 46% 30% 70%; --art-left: 12%; --art-top: 15%; --art-turn: -25deg; --art-orbit-turn: 49deg; --art-orbit-shape: 50% 50% 0 0; --art-sweep-turn: 17deg; }
+.movie-artwork--revenant-winter { --art-bg: #1c2b34; --art-deep: #090e14; --art-mid: #506a76; --art-accent: #9eb9bd; --art-light: #e1e7dc; --art-form: 50% 50% 42% 58% / 47% 53% 52% 48%; --art-left: 22%; --art-top: 10%; --art-turn: 38deg; --art-orbit-turn: -18deg; --art-orbit-shape: 50%; --art-sweep-turn: -31deg; }
+.movie-artwork--legend-eclipse { --art-bg: #263329; --art-deep: #0a100d; --art-mid: #536b47; --art-accent: #b6a85f; --art-light: #e4e8c3; --art-form: 50%; --art-left: 11%; --art-top: 21%; --art-turn: -4deg; --art-orbit-turn: 35deg; --art-orbit-shape: 50% 12% 50% 12%; --art-sweep-turn: 22deg; }
+.movie-artwork--dune-ochre { --art-bg: #36291e; --art-deep: #100e0c; --art-mid: #826443; --art-accent: #d5a75e; --art-light: #f2dfb6; --art-form: 37% 63% 55% 45% / 48% 36% 64% 52%; --art-left: 22%; --art-top: 10%; --art-turn: 19deg; --art-orbit-turn: -39deg; --art-orbit-shape: 50%; --art-sweep-turn: -19deg; }
+.movie-artwork--world-war-z-crimson { --art-bg: #2d1d22; --art-deep: #0d0b10; --art-mid: #733c45; --art-accent: #c75e54; --art-light: #f0d8c1; --art-form: 50% 50% 10% 50% / 50% 50% 26% 74%; --art-left: 16%; --art-top: 17%; --art-turn: 41deg; --art-orbit-turn: 28deg; --art-orbit-shape: 50% 0 50% 0; --art-sweep-turn: -9deg; }
+.movie-artwork--skyfall-noir { --art-bg: #1b2732; --art-deep: #090d13; --art-mid: #4e5e67; --art-accent: #a6a49b; --art-light: #eee2ca; --art-form: 50% 50% 50% 14%; --art-left: 23%; --art-top: 11%; --art-turn: -37deg; --art-orbit-turn: 64deg; --art-orbit-shape: 50%; --art-sweep-turn: 31deg; }
+.movie-artwork--blade-runner-neon { --art-bg: #25213b; --art-deep: #090d18; --art-mid: #514d82; --art-accent: #67b8b0; --art-light: #f0c48d; --art-form: 42% 58% 25% 75% / 50% 34% 66% 50%; --art-left: 18%; --art-top: 18%; --art-turn: 23deg; --art-orbit-turn: -51deg; --art-orbit-shape: 50% 0 50% 0; --art-sweep-turn: -26deg; }
+.movie-artwork--black-mirror-glass { --art-bg: #20252b; --art-deep: #090c11; --art-mid: #49545c; --art-accent: #9aabb2; --art-light: #e6e7df; --art-form: 50% 50% 8% 8%; --art-left: 16%; --art-top: 15%; --art-turn: -13deg; --art-orbit-turn: 51deg; --art-orbit-shape: 12% 50% 12% 50%; --art-sweep-turn: 20deg; }
+.movie-artwork--tenet-axis { --art-bg: #242630; --art-deep: #0b0d13; --art-mid: #565267; --art-accent: #d27c63; --art-light: #e6d6c1; --art-form: 50%; --art-left: 13%; --art-top: 13%; --art-turn: 45deg; --art-orbit-turn: -62deg; --art-orbit-shape: 50% 50% 0 50%; --art-sweep-turn: 33deg; }
+.movie-artwork--captain-marvel-solar { --art-bg: #1a2b42; --art-deep: #090e18; --art-mid: #426b89; --art-accent: #d4ad5e; --art-light: #f4e2ba; --art-form: 50% 50% 44% 56% / 50% 50% 40% 60%; --art-left: 21%; --art-top: 11%; --art-turn: -29deg; --art-orbit-turn: 19deg; --art-orbit-shape: 50%; --art-sweep-turn: -15deg; }
+.movie-artwork--zombieland-citrus { --art-bg: #2a2d20; --art-deep: #0d100e; --art-mid: #596444; --art-accent: #d2a552; --art-light: #f0deb7; --art-form: 48% 52% 33% 67% / 43% 57% 51% 49%; --art-left: 12%; --art-top: 16%; --art-turn: 12deg; --art-orbit-turn: 43deg; --art-orbit-shape: 50% 50% 12% 50%; --art-sweep-turn: 25deg; }
+.movie-artwork--dark-umbra { --art-bg: #24212e; --art-deep: #090b12; --art-mid: #51465d; --art-accent: #96749b; --art-light: #eadbc5; --art-form: 50% 50% 50% 16%; --art-left: 18%; --art-top: 14%; --art-turn: -38deg; --art-orbit-turn: 57deg; --art-orbit-shape: 50% 12% 50% 12%; --art-sweep-turn: -23deg; }
 
 .movie-poster__shade {
   position: absolute;
@@ -114,8 +201,8 @@
   transform: translateY(0);
 }
 
-.movie-card:hover .movie-poster__image {
-  transform: scale(1.05);
+.movie-card:hover .movie-artwork::before {
+  transform: rotate(var(--art-turn)) scale(1.04);
 }
 
 .movie-card:focus-visible .movie-poster {
@@ -140,14 +227,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .movie-poster__image,
+  .movie-artwork::before,
   .movie-poster__shade,
   .movie-poster__details {
     transition-duration: 0.01ms;
   }
 
-  .movie-card:hover .movie-poster__image {
-    transform: none;
+  .movie-card:hover .movie-artwork::before {
+    transform: rotate(var(--art-turn));
   }
 
   .movie-card:is(:hover, :focus) .movie-poster__details {

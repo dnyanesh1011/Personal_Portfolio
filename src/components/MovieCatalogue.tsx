@@ -1,28 +1,25 @@
-import Image from "next/image"
-import type { MovieRecord } from "@/data/movie-catalogue"
+import type { CuratedMovieRecord } from "@/data/movie-catalogue"
 
-function MovieCard({ movie }: { movie: MovieRecord }) {
+function MovieCard({ movie }: { movie: CuratedMovieRecord }) {
   const headingId = `movie-${movie.imdbId}-title`
+  const mark = movie.title
+    .split(/[^a-z0-9]+/i)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
 
   return (
     <article className="movie-card" tabIndex={0} aria-labelledby={headingId}>
-      <div className={`movie-poster${movie.poster ? " movie-poster--resolved" : " movie-poster--fallback"}`}>
-        {movie.poster ? (
-          <Image
-            className="movie-poster__image"
-            src={movie.poster.localPath}
-            alt={`Poster artwork for ${movie.title}`}
-            fill
-            sizes="(max-width: 767px) 144px, (max-width: 1023px) 192px, 175px"
-            loading="lazy"
-            draggable={false}
-          />
-        ) : (
-          <div className="movie-poster__placeholder" aria-hidden="true">
-            <span className="movie-poster__fallback-title">{movie.title}</span>
-            <span className="movie-poster__fallback-caption">Poster artwork unavailable</span>
+      <div className="movie-poster">
+        <div className={`movie-artwork movie-artwork--${movie.artworkTheme}`} aria-hidden="true">
+          <span className="movie-artwork__orbit" />
+          <span className="movie-artwork__mark">{mark}</span>
+          <div className="movie-artwork__caption">
+            <span className="movie-artwork__year">{movie.year}</span>
+            <span className="movie-artwork__title">{movie.title}</span>
           </div>
-        )}
+        </div>
         <div className="movie-poster__shade" aria-hidden="true" />
         <div className="movie-poster__details">
           <h3 id={headingId}>{movie.title}</h3>
@@ -34,7 +31,7 @@ function MovieCard({ movie }: { movie: MovieRecord }) {
   )
 }
 
-export function MovieCatalogue({ movies }: { movies: MovieRecord[] }) {
+export function MovieCatalogue({ movies }: { movies: CuratedMovieRecord[] }) {
   return (
     <div className="movies-content">
       <div className="movie-grid">

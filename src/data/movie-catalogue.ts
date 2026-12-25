@@ -3,13 +3,27 @@ import curatedCatalogue from "@/data/curated-movies.json"
 
 export type MovieTitleType = "Movie" | "TV Series"
 
-export type MoviePoster = {
-  tmdbId: number
-  localPath: string
-  matchedTitle: string
-  matchedYear: number
-  exceptionNote?: string
-}
+export type MovieArtworkTheme =
+  | "inception-fold"
+  | "game-of-thrones-ember"
+  | "interstellar-orbit"
+  | "avengers-celestial"
+  | "endgame-prism"
+  | "deadpool-signal"
+  | "iron-man-forge"
+  | "goodwill-horizon"
+  | "dune-desert"
+  | "revenant-winter"
+  | "legend-eclipse"
+  | "dune-ochre"
+  | "world-war-z-crimson"
+  | "skyfall-noir"
+  | "blade-runner-neon"
+  | "black-mirror-glass"
+  | "tenet-axis"
+  | "captain-marvel-solar"
+  | "zombieland-citrus"
+  | "dark-umbra"
 
 export type MovieRecord = {
   imdbId: string
@@ -17,7 +31,6 @@ export type MovieRecord = {
   title: string
   director: string | null
   year: number
-  poster: MoviePoster | null
 }
 
 export type CuratedMovieRecord = MovieRecord & {
@@ -26,6 +39,7 @@ export type CuratedMovieRecord = MovieRecord & {
   numVotes: number
   popularityRank: number
   selectionNote: string
+  artworkTheme: MovieArtworkTheme
 }
 
 export const movieCatalogue = catalogue as MovieRecord[]
