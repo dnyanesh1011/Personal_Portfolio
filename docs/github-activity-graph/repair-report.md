@@ -49,9 +49,13 @@ Responsive checks at **360, 375, 390, 414, 768, 1024, and 1440 px**, in both the
 
 ### Current deployed site
 
-The inspected deployed homepage returned HTTP 200 and its browser did request `/api/calendar`. The deployed endpoint returned HTTP 200 with `{"available":false,"reason":"upstream_unavailable"}` and rendered “Live GitHub activity unavailable · View profile ↗”; no real graph was visible on that deployment during this audit.
+The repair was committed as `ddfcf8fd0d42d060dc3bda51d4b8622a2aa09eec` (`fix: restore GitHub contribution graph`) and pushed to `origin/main`. GitHub reports its Vercel Production deployment as completed successfully. The production URL is https://dnyaneshfulsundar.vercel.app/.
 
-At the time of this report revision, the repaired source has not yet been deployed. The pre-deployment check confirms the current production API still returns the unavailable body. Post-deployment verification is pending.
+The deployed `GET /api/calendar` returned HTTP 200 with `source: "github"`, 370 unique consecutive days from **2025-12-21 through 2026-12-25**, and total **1,196**. Daily counts summed to 1,196 and matched the current official GitHub contribution markup on all 370 dates. The official page had advanced by one contribution since the earlier local audit. At that later check, the fallback service still returned 1,195 and differed on one daily count, consistent with its documented one-hour cache; the deployed response matched the current official page.
+
+Chrome on the production domain rendered 370 cells and the 1,196 total. All 370 rendered tooltip strings and intensity levels matched the API response. Light and dark themes passed at 360, 375, 390, 414, 768, 1024, and 1440 px with no document-level horizontal overflow. The `/api/calendar` request returned HTTP 200; no failed browser requests or uncaught JavaScript exceptions were recorded.
+
+The homepage passed. The requested adjacent-route smoke check found pre-existing production gaps: `/movies` returns HTTP 200 but shows “No movie list published yet,” and `/credits` returns HTTP 404. Those implementations exist only as unrelated local changes and were deliberately excluded from the exact four-file graph release. They were not changed by this repair and need a separate authorized release.
 
 ## Files changed
 
@@ -60,4 +64,4 @@ At the time of this report revision, the repaired source has not yet been deploy
 - `next.config.ts` — removed the calendar-specific public environment flag; the visitor-tracking gate is unchanged.
 - `docs/github-activity-graph/repair-report.md` — this report.
 
-No credentials were read or added. No application data was mocked. Deployment and commit details will be added after production verification.
+No credentials were read or added. No application data was mocked. No unrelated files were staged or included in the repair commit.
