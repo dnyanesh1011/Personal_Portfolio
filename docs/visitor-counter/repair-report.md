@@ -1,46 +1,47 @@
 # Visitor Counter Repair Report
 
-## Summary and confirmed root cause
+## Confirmed root cause
 
-The production API returned HTTP 503 because the deployed runtime has no complete recognized Redis REST environment-variable pair. The repair’s sanitized diagnostic now returns `reason: "configuration"`, which is thrown before the Redis client is created. This confirms a production deployment configuration issue; Redis reachability/authentication was not tested in Vercel because no complete credentials were available to the function.
+Vercel Production has a complete Redis REST pair named `STORAGE_KV_REST_API_URL` and `STORAGE_KV_REST_API_TOKEN`. The deployed resolver recognized only the Upstash pair and the unprefixed KV pair. It therefore returned the safe `configuration` failure before opening a Redis connection. No Redis connection/authentication request was made by that deployment.
 
-The Vercel CLI is installed but has no authenticated credentials in this environment, so Vercel environment settings and function logs could not be inspected directly. A local Redis request using the configured local environment failed at DNS resolution (`ENOTFOUND`); this is local-network evidence only and does not establish Vercel connectivity. No environment file or credential value was inspected or printed.
+The local Vercel CLI has no authenticated session, so project settings and function logs were not inspected. No environment file or credential value was read, printed, or logged.
 
-## Counting behavior
+## Resolver behavior
 
-- The homepage component obtains a stable UUID from browser local storage and sends it to `POST /api/visitors`.
-- The API validates the UUID and records it in the persistent Redis set `visitors:unique`.
-- A Redis Lua script performs `SADD` and `SCARD` in one operation. Repeated submissions for the same UUID do not increase the unique visitor count.
-- The browser retries a transient failed request once using the same UUID. Failed storage operations do not produce a count response, and the UI retains its existing unavailable state if both attempts fail.
-- No Redis credentials are sent to the browser.
+The resolver accepts only complete URL/token pairs and trims both values. It never combines values across prefixes. Precedence is documented in code and is:
 
-## Repair changes
+1. `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`
+2. `KV_REST_API_URL` + `KV_REST_API_TOKEN`
+3. `STORAGE_KV_REST_API_URL` + `STORAGE_KV_REST_API_TOKEN`
 
-- `src/lib/visitors.ts`: accepts either complete Upstash environment-variable pair or the Vercel KV pair, adds a two-second timeout and one short Redis retry, and makes add/count atomic.
-- `src/app/api/visitors/route.ts`: explicitly selects the Node.js runtime; uses no-store headers for POST and all failures; caches only successful GET results for 15 seconds; exposes a safe failure category without error text or credentials.
-- `src/components/Profile.tsx`: validates returned counts, bounds a transient retry, and avoids updating state after unmount.
+If none is complete, it throws the existing `VisitorStorageConfigurationError`. No credential values are included in errors or responses.
 
-The safe failure categories are `configuration`, `timeout`, `redis-rejected`, `network`, and `unavailable`. They contain no connection detail or credential data. **Required action:** configure one complete pair in the Vercel project’s Production environment, then redeploy: `UPSTASH_REDIS_REST_URL` with `UPSTASH_REDIS_REST_TOKEN`, or `KV_REST_API_URL` with `KV_REST_API_TOKEN`. The values must refer to the existing production Redis service. Do not enter credentials in this repository or browser code.
+## Counting behavior preserved
+
+- The homepage obtains a stable UUID from browser local storage and sends it to `POST /api/visitors`.
+- The API validates that UUID and adds it to the existing Redis set `visitors:unique`.
+- A Redis Lua script performs `SADD` and `SCARD` atomically. Repeated requests with the same UUID remain idempotent.
+- Existing request timeouts, one retry, private success caching for GET, and no-store error responses remain in place.
+- Redis credentials remain server-side; no database or counting semantics were changed.
+
+## Files changed for the naming fix
+
+- `src/lib/visitors.ts` - added the STORAGE-prefixed pair after the existing Upstash and KV pairs in the documented precedence.
+- `tests/visitor-redis-config.test.mjs` - added Node built-in tests with synthetic environment values and a mocked Redis client; no real credentials or network requests.
+- `docs/visitor-counter/repair-report.md` - this report.
 
 ## Verification
 
-- Targeted mocked API harness: passed for both supported environment-variable pairs; verified unique counts `1, 1, 2`, atomic Redis script calls, missing-pair handling, invalid ID rejection, and uncached storage failures. The harness made no external requests and printed no secret values.
-- TypeScript (`pnpm exec tsc --noEmit`): passed after the production build completed.
-- Targeted ESLint: passed.
+- Visitor resolver tests (`node --test tests/visitor-redis-config.test.mjs`): 7 passed. Coverage includes the STORAGE, KV, and Upstash pairs; precedence; incomplete pairs; mixed-prefix rejection; safe configuration error; and duplicate-ID idempotency.
+- TypeScript (`pnpm exec tsc --noEmit`): passed.
+- Targeted ESLint (`pnpm exec eslint src/lib/visitors.ts tests/visitor-redis-config.test.mjs`): passed.
 - Project lint (`pnpm lint`): passed.
-- Production build (`pnpm build`): passed; `/api/visitors` was built as a dynamic Node.js route.
+- Production build (`pnpm build`): passed; `/api/visitors` remains a dynamic Node.js route.
 - `git diff --check`: passed.
-- Live route checks after deployment: `/` returned 200, `/api/calendar` returned 200, `/movies` returned 200, and `/credits` returned 404. These checks do not execute or validate the homepage’s client-side visitor request.
-- Browser automation is unavailable in this environment (no Chrome/Chromium executable or Playwright command was found). A previous live-browser check before this repair observed one homepage POST ending in 503 and the existing unavailable UI, with no console errors. Post-deployment browser rendering and counter display remain unverified; because the API currently reports missing production configuration, no real count can yet be displayed.
+- Browser automation availability: no Chrome/Chromium executable or Playwright command is installed in this environment.
 
 ## Production status
 
-- Repair commit: `2865b6525d37151955f886a174b8144c1d9da882` (`fix: restore production visitor counter`).
-- Git-connected Vercel deployment: `5tGGGxBuYWdPUV2YvjmEuLTbWpGE` — Vercel reported deployment completed successfully.
-- Live `GET /api/visitors`: HTTP 503, `Cache-Control: private, no-store, max-age=0`, body `{"success":false,"error":"Visitor count unavailable","reason":"configuration"}`.
-- The production homepage returns HTTP 200, but its client-rendered counter could not be verified without browser automation. The live API confirms that the counter cannot currently return a Redis-backed count.
-- **Production acceptance is blocked** until one supported complete environment-variable pair is configured in Vercel Production and a redeployment returns a successful integer count.
+The previous repair deployment completed, but its live GET `/api/visitors` returned HTTP 503 with `reason: "configuration"` because it did not recognize the Vercel STORAGE-prefixed names. The naming fix is ready for its Git-connected deployment. Its commit hash, deployment ID, live API result, and homepage/browser results will be recorded after the fix is pushed.
 
-## Remaining limitations
-
-The current environment cannot inspect or modify Vercel Production environment settings or function logs because the Vercel CLI has no authenticated session. The live safe failure category conclusively indicates missing/blank deployment configuration; Redis health in production remains unknown until a complete pair is present. No successful visitor count or live browser display is claimed.
+Production acceptance requires the live API to return HTTP 200 with a persistent integer count. No success is claimed until that is verified.

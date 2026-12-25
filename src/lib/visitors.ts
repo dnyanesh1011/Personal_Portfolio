@@ -16,6 +16,9 @@ type VisitorRuntimeEnvironment = {
   VERCEL_DEPLOYMENT_ID?: string
 }
 
+type RedisEnvironment = Record<string, string | undefined>
+type RedisCredentials = { url: string; token: string }
+
 export interface VisitorData {
   uniqueVisitors: number
 }
@@ -43,16 +46,7 @@ function getRedis() {
 
   if (redis) return redis
 
-  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL?.trim()
-  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
-  const vercelKvUrl = process.env.KV_REST_API_URL?.trim()
-  const vercelKvToken = process.env.KV_REST_API_TOKEN?.trim()
-  const credentials = upstashUrl && upstashToken
-    ? { url: upstashUrl, token: upstashToken }
-    : vercelKvUrl && vercelKvToken
-      ? { url: vercelKvUrl, token: vercelKvToken }
-      : undefined
-  if (!credentials) throw new VisitorStorageConfigurationError()
+  const credentials = resolveRedisCredentials()
 
   redis = new Redis({
     ...credentials,
@@ -60,6 +54,23 @@ function getRedis() {
     retry: { retries: 1, backoff: () => REDIS_RETRY_DELAY_MS },
   })
   return redis
+}
+
+export function resolveRedisCredentials(env: RedisEnvironment = process.env): RedisCredentials {
+  const pair = (urlKey: string, tokenKey: string): RedisCredentials | undefined => {
+    const url = env[urlKey]?.trim()
+    const token = env[tokenKey]?.trim()
+    return url && token ? { url, token } : undefined
+  }
+
+  // Keep the established precedence, then try the Vercel Storage-prefixed pair:
+  // UPSTASH_REDIS_REST_* > KV_REST_API_* > STORAGE_KV_REST_API_*.
+  const credentials = pair('UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN')
+    ?? pair('KV_REST_API_URL', 'KV_REST_API_TOKEN')
+    ?? pair('STORAGE_KV_REST_API_URL', 'STORAGE_KV_REST_API_TOKEN')
+
+  if (!credentials) throw new VisitorStorageConfigurationError()
+  return credentials
 }
 
 function visitorData(uniqueVisitors: number): VisitorData {
