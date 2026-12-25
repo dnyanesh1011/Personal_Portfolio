@@ -1,6 +1,12 @@
 import { Redis } from '@upstash/redis'
 
 const UNIQUE_VISITORS_SET = 'visitors:unique'
+const REDIS_REQUEST_TIMEOUT_MS = 2_000
+const REDIS_RETRY_DELAY_MS = 100
+const TRACK_VISITOR_SCRIPT = `
+redis.call('SADD', KEYS[1], ARGV[1])
+return redis.call('SCARD', KEYS[1])
+`
 let redis: Redis | undefined
 
 type VisitorRuntimeEnvironment = {
@@ -12,6 +18,13 @@ type VisitorRuntimeEnvironment = {
 
 export interface VisitorData {
   uniqueVisitors: number
+}
+
+export class VisitorStorageConfigurationError extends Error {
+  constructor() {
+    super('Visitor counter is not configured')
+    this.name = 'VisitorStorageConfigurationError'
+  }
 }
 
 export function isVerifiedProductionDeployment(
@@ -30,22 +43,42 @@ function getRedis() {
 
   if (redis) return redis
 
-  const url = process.env.UPSTASH_REDIS_REST_URL?.trim()
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
-  if (!url || !token) throw new Error('Visitor counter is not configured')
+  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL?.trim()
+  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
+  const vercelKvUrl = process.env.KV_REST_API_URL?.trim()
+  const vercelKvToken = process.env.KV_REST_API_TOKEN?.trim()
+  const credentials = upstashUrl && upstashToken
+    ? { url: upstashUrl, token: upstashToken }
+    : vercelKvUrl && vercelKvToken
+      ? { url: vercelKvUrl, token: vercelKvToken }
+      : undefined
+  if (!credentials) throw new VisitorStorageConfigurationError()
 
-  redis = new Redis({ url, token })
+  redis = new Redis({
+    ...credentials,
+    signal: () => AbortSignal.timeout(REDIS_REQUEST_TIMEOUT_MS),
+    retry: { retries: 1, backoff: () => REDIS_RETRY_DELAY_MS },
+  })
   return redis
+}
+
+function visitorData(uniqueVisitors: number): VisitorData {
+  if (!Number.isSafeInteger(uniqueVisitors) || uniqueVisitors < 0) {
+    throw new Error('Visitor counter returned an invalid count')
+  }
+  return { uniqueVisitors }
 }
 
 async function getStats(): Promise<VisitorData> {
   const uniqueCount = await getRedis().scard(UNIQUE_VISITORS_SET)
-  return { uniqueVisitors: uniqueCount }
+  return visitorData(uniqueCount)
 }
 
 export async function trackVisit(visitorId: string): Promise<VisitorData> {
-  await getRedis().sadd(UNIQUE_VISITORS_SET, visitorId)
-  return getStats()
+  const uniqueCount = await getRedis()
+    .createScript<number>(TRACK_VISITOR_SCRIPT)
+    .eval([UNIQUE_VISITORS_SET], [visitorId])
+  return visitorData(uniqueCount)
 }
 
 export async function getVisitorStats(): Promise<VisitorData> {

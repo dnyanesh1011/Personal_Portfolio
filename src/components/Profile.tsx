@@ -9,6 +9,47 @@ import { hapticForPointer } from "@/lib/haptics"
 import { getOrCreateVisitorId } from "@/lib/visitor-id"
 
 const roles = ["Software Engineer", "Mobile Developer", "Full-stack Developer", "Web Developer"]
+const visitorRequestTimeoutMs = 10_000
+const visitorRetryDelayMs = 250
+
+type VisitorResponse = {
+  success?: unknown
+  uniqueVisitors?: unknown
+}
+
+async function recordVisit(visitorId: string, signal: AbortSignal) {
+  let lastError: unknown
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    let retryable = true
+    try {
+      const response = await fetch("/api/visitors", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ visitorId }),
+        signal,
+        cache: "no-store",
+      })
+      const data = await response.json().catch(() => null) as VisitorResponse | null
+
+      if (response.ok && data?.success === true && typeof data.uniqueVisitors === "number" &&
+          Number.isSafeInteger(data.uniqueVisitors) && data.uniqueVisitors >= 0) {
+        return data.uniqueVisitors
+      }
+
+      retryable = response.status === 429 || response.status >= 500
+      throw new Error("Visitor count unavailable")
+    } catch (error) {
+      if (signal.aborted) throw error
+      lastError = error
+      if (!retryable || attempt === 1) throw error
+    }
+
+    await new Promise(resolve => setTimeout(resolve, visitorRetryDelayMs))
+  }
+
+  throw lastError instanceof Error ? lastError : new Error("Visitor count unavailable")
+}
 
 function Designation() {
   const [index, setIndex] = useState(0)
@@ -51,29 +92,19 @@ function Visitors() {
     }
 
     const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 5000)
+    const timeout = setTimeout(() => controller.abort(), visitorRequestTimeoutMs)
     const visitorId = getOrCreateVisitorId()
     if (!visitorId) {
       setCount(null)
       clearTimeout(timeout)
       return () => controller.abort()
     }
-    fetch("/api/visitors", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ visitorId }),
-      signal: controller.signal,
-      cache: "no-store",
-    })
-      .then(async response => {
-        const data = await response.json()
-        if (!response.ok || !data.success) throw new Error("Visitor count unavailable")
-        return data
-      })
-      .then(data => setCount(Number.isSafeInteger(data.uniqueVisitors) ? data.uniqueVisitors : null))
-      .catch(() => setCount(null))
+    let active = true
+    recordVisit(visitorId, controller.signal)
+      .then(uniqueVisitors => { if (active) setCount(uniqueVisitors) })
+      .catch(() => { if (active) setCount(null) })
       .finally(() => clearTimeout(timeout))
-    return () => { clearTimeout(timeout); controller.abort() }
+    return () => { active = false; clearTimeout(timeout); controller.abort() }
   }, [])
   const description = count === null ? "Visitor count unavailable" : count === undefined ? "Loading visitors" : count + " visitors"
   return <div className="visitors" role="status" title={description} aria-label={description}>
