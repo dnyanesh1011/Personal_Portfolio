@@ -42,8 +42,10 @@ If none is complete, it throws the existing `VisitorStorageConfigurationError`. 
 
 ## Production status
 
-The naming fix commit `8bcfa5543ceb39c96f87bd81e7ef1095495329de` deployed successfully as Vercel deployment `HLJJXy9TMVgp6yzHVJAF4SLvqkUQ`. Its live GET `/api/visitors` changed from `reason: "configuration"` to `reason: "network"`, confirming that the STORAGE-prefixed pair is recognized and a Redis request is attempted. The request still returns HTTP 503, so no real count is available yet.
+The naming fix commit `8bcfa5543ceb39c96f87bd81e7ef1095495329de` deployed successfully as Vercel deployment `HLJJXy9TMVgp6yzHVJAF4SLvqkUQ`. Its live GET `/api/visitors` changed from `reason: "configuration"` to `reason: "network"`, confirming that the STORAGE-prefixed pair is recognized and a Redis request is attempted.
 
-A follow-up change now maps known network cause codes to safe fixed categories (`dns`, `connection-refused`, `connection-reset`, `timeout`, `tls`, or `invalid-url`) without exposing the cause text or endpoint. It is locally tested and awaits its Git-connected deployment for a more specific production diagnosis.
+The sanitized network-cause diagnostic was deployed in commit `498aa92` as Vercel deployment `Akvqbcp6E7QdkYk7Spo6okEiJRJh`; Vercel reported completion. The live API now reports `reason: "dns"`. This indicates DNS resolution failure in the production Redis request. The safe category groups Node codes `ENOTFOUND` and `EAI_AGAIN`, so the exact subcode is not exposed. No URL, token, or error message is returned.
 
-Production acceptance requires the live API to return HTTP 200 with a persistent integer count. No success is claimed until that is verified.
+Live route checks returned HTTP 200 for `/`, `/api/calendar`, and `/movies`. Browser automation is unavailable, so the homepage counter's rendered value and client-side console were not inspected.
+
+**Production acceptance remains blocked:** `GET /api/visitors` returns HTTP 503 with `Cache-Control: private, no-store, max-age=0`; no persistent count has been returned. The Redis endpoint hostname in the existing Vercel Production URL needs to be checked for correctness and DNS reachability from Vercel. Do not share the URL or token in chat or commit them.
