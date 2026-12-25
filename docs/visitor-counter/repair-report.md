@@ -36,14 +36,12 @@ The earlier three-pair order is preserved as fallback. If no complete pair exist
 
 ## Production and deployment status
 
-The last deployed diagnostic version (`498aa92`, Vercel deployment `Akvqbcp6E7QdkYk7Spo6okEiJRJh`) reported `reason: "dns"` from the live API. The `PORTFOLIO_KV_*` resolver update has not been staged, committed, pushed, or deployed, as requested. A browser automation tool is unavailable here.
+The portfolio-pair fix was committed as `d33bab22f70ee466adbaecb02fb196ae2ca6c809` (`fix: support portfolio Upstash Redis credentials`) and pushed to `origin/main`. Vercel deployment `3Q7AsRPprjE2QKQ5SnecH2L94U3b` completed successfully.
 
-Remaining steps after an explicitly authorized release:
+- Live `GET /api/visitors`: HTTP 200, `success: true`, `uniqueVisitors: 4`.
+- Chrome homepage check: displayed `4 visitors`; no page exceptions or console errors were observed.
+- The homepage request and two repeated POSTs using that browser tab's existing stable visitor ID all returned HTTP 200. Both repeated POSTs returned count 4. The ID itself was not printed.
+- Live `/api/calendar` and `/movies` checks both returned HTTP 200.
+- The configured token successfully performed the visitor write operation, so it is not behaving as read-only.
 
-1. Confirm the configured portfolio token is write-capable; do not substitute a read-only token.
-2. Commit and push the reviewed resolver, tests, and report to the production branch so the Git-connected Vercel deployment runs.
-3. Verify deployment completion, then call `GET /api/visitors` and require HTTP 200 with a real integer count and no `configuration` or network error.
-4. Verify one homepage visit displays that count and repeated requests using the same stable visitor ID do not increase it.
-5. Check `/api/calendar` and `/movies` remain available.
-
-No production success is claimed for this change until those live checks pass.
+No credential values were inspected or exposed. No remaining deployment step is required for this release.
