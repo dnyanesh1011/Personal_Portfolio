@@ -8,7 +8,7 @@ type CalendarData = {
   source: "github"
 }
 
-const calendarEnabled = process.env.NEXT_PUBLIC_CALENDAR_ENABLED === "true"
+const RETRY_DELAY_MS = 30_000
 
 function isCalendarData(value: unknown): value is CalendarData {
   if (typeof value !== "object" || value === null ||
@@ -19,13 +19,20 @@ function isCalendarData(value: unknown): value is CalendarData {
     typeof total !== "number" || !Number.isSafeInteger(total) || total < 0 ||
     source !== "github") return false
 
-  return days.every(day => typeof day === "object" && day !== null &&
-    "date" in day && typeof day.date === "string" &&
-    "level" in day && typeof day.level === "number" && Number.isInteger(day.level) &&
-    day.level >= 0 && day.level <= 4 &&
-    (!("contributions" in day) || day.contributions === undefined ||
-      typeof day.contributions === "number" && Number.isSafeInteger(day.contributions) &&
-      day.contributions >= 0))
+  if (!days.every(day => typeof day === "object" && day !== null &&
+      "date" in day && typeof day.date === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(day.date) &&
+      Number.isFinite(Date.parse(`${day.date}T00:00:00.000Z`)) &&
+      new Date(`${day.date}T00:00:00.000Z`).toISOString().slice(0, 10) === day.date &&
+      "level" in day && typeof day.level === "number" && Number.isInteger(day.level) &&
+      day.level >= 0 && day.level <= 4 &&
+      (!("contributions" in day) || day.contributions === undefined ||
+        typeof day.contributions === "number" && Number.isSafeInteger(day.contributions) &&
+        day.contributions >= 0))) return false
+
+  return new Set(days.map(day => day.date)).size === days.length &&
+    days.every((day, index) => index === 0 ||
+      Date.parse(`${day.date}T00:00:00.000Z`) - Date.parse(`${days[index - 1].date}T00:00:00.000Z`) === 86_400_000)
 }
 
 function isUnavailableResponse(value: unknown) {
@@ -34,25 +41,39 @@ function isUnavailableResponse(value: unknown) {
 }
 
 export function Calendar() {
-  const [data, setData] = useState<CalendarData | null | undefined>(calendarEnabled ? undefined : null)
+  const [data, setData] = useState<CalendarData | null | undefined>(undefined)
   const rail = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (!calendarEnabled) return
-
     const controller = new AbortController()
-    fetch("/api/calendar", { signal: controller.signal, cache: "no-store" })
-      .then(async response => {
+    let retryCount = 0
+    let retryTimer: ReturnType<typeof setTimeout> | undefined
+
+    const load = async () => {
+      try {
+        const response = await fetch("/api/calendar", { signal: controller.signal })
         const value: unknown = await response.json()
-        if (!response.ok) throw new Error("Calendar unavailable")
-        if (isUnavailableResponse(value)) {
-          setData(null)
-          return
-        }
-        if (!isCalendarData(value)) throw new Error("Invalid calendar response")
+        if (isUnavailableResponse(value)) throw new Error("Calendar unavailable")
+        if (!response.ok || !isCalendarData(value)) throw new Error("Invalid calendar response")
         setData(value)
-      })
-      .catch(() => { if (!controller.signal.aborted) setData(null) })
-    return () => controller.abort()
+      } catch {
+        if (controller.signal.aborted) return
+        setData(null)
+        if (retryCount === 0) {
+          retryCount += 1
+          retryTimer = setTimeout(() => {
+            if (controller.signal.aborted) return
+            setData(undefined)
+            void load()
+          }, RETRY_DELAY_MS)
+        }
+      }
+    }
+
+    void load()
+    return () => {
+      controller.abort()
+      if (retryTimer !== undefined) clearTimeout(retryTimer)
+    }
   }, [])
   useEffect(() => {
     const node = rail.current

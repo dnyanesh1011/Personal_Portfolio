@@ -5,14 +5,11 @@ const hasVercelDeploymentIdentity = process.env.VERCEL === "1" &&
 const isProductionDeployment = hasVercelDeploymentIdentity &&
   process.env.NODE_ENV === "production" &&
   process.env.VERCEL_ENV === "production";
-const isCalendarDeployment = hasVercelDeploymentIdentity &&
-  (process.env.VERCEL_ENV === "production" || process.env.VERCEL_ENV === "preview");
 
 const config: NextConfig = {
   devIndicators: false,
   env: {
     NEXT_PUBLIC_VISITOR_TRACKING_ENABLED: String(isProductionDeployment),
-    NEXT_PUBLIC_CALENDAR_ENABLED: String(isCalendarDeployment),
   },
   async redirects() {
     return [

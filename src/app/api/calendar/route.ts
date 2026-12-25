@@ -1,72 +1,142 @@
-﻿export const dynamic = "force-dynamic"
+export const dynamic = "force-dynamic"
+export const runtime = "nodejs"
 
-type UpstreamFailureReason = "network" | "timeout" | "http" | "read" | "invalid_response"
+const USERNAME = "dnyanesh1011"
+const SUCCESS_CACHE_SECONDS = 300
+const FETCH_TIMEOUT_MS = 4_000
+
+type ContributionDay = {
+  date: string
+  level: number
+  contributions?: number
+}
+
+type CalendarData = {
+  days: ContributionDay[]
+  total: number
+  source: "github"
+}
+
+type FailureReason = "network" | "timeout" | "http" | "read" | "invalid_response" | "stale_response"
 
 class UpstreamUnavailableError extends Error {
   constructor(
-    readonly reason: UpstreamFailureReason,
+    readonly reason: FailureReason,
     readonly status?: number,
   ) {
     super(reason)
   }
 }
 
-function isCalendarDeployment() {
-  return process.env.VERCEL === "1" &&
-    (process.env.VERCEL_ENV === "production" || process.env.VERCEL_ENV === "preview") &&
-    Boolean(process.env.VERCEL_DEPLOYMENT_ID?.trim())
+class CalendarUnavailableError extends Error {
+  constructor(
+    readonly githubReason: string,
+    readonly fallbackReason: string,
+  ) {
+    super("all_sources_unavailable")
+  }
 }
 
-function calendarResponse(body: unknown, status = 200) {
-  return Response.json(body, {
-    status,
-    headers: { "Cache-Control": "no-store" },
-  })
+let cachedCalendar: { data: CalendarData, expiresAt: number } | undefined
+let calendarRequest: Promise<CalendarData> | undefined
+
+function attribute(attributes: string, name: string) {
+  const match = attributes.match(new RegExp(`(?:^|\\s)${name}=["']([^"']*)["']`, "i"))
+  return match?.[1]
 }
 
-function dailyContributionCount(markup: string, date: string) {
-  const escapedDate = date.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-  const rect = markup.match(new RegExp(`<rect\\b(?=[^>]*\\bdata-date=["']${escapedDate}["'])[^>]*>`, "i"))?.[0]
-  if (!rect) return undefined
-
-  const direct = rect.match(/\bdata-count=["']([\d,]+)["']/i)?.[1]
-    ?? rect.match(/\baria-label=["']([\d,]+) contributions?\b/i)?.[1]
-  if (direct) return Number(direct.replaceAll(",", ""))
-
-  const id = rect.match(/\bid=["']([^"']+)["']/i)?.[1]
-  if (!id) return undefined
-  const escapedId = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-  const tooltip = markup.match(new RegExp(`<tool-tip\\b(?=[^>]*\\bfor=["']${escapedId}["'])[^>]*>([^<]*)</tool-tip>`, "i"))?.[1]
-  const fromTooltip = tooltip?.match(/^\s*([\d,]+) contributions?\b/i)?.[1]
-  return fromTooltip ? Number(fromTooltip.replaceAll(",", "")) : undefined
+function textContent(markup: string) {
+  return markup
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&quot;/gi, '"')
+    .replace(/\s+/g, " ")
+    .trim()
 }
 
-function parseCalendar(markup: string) {
-  const total = markup.match(/([\d,]+)\s+contributions?\s+in the last year/i)?.[1]
-  const days = Array.from(markup.matchAll(/<rect\b[^>]*\bdata-date="(\d{4}-\d{2}-\d{2})"[^>]*>/g), match => {
-    const rect = match[0]
-    const date = match[1]
-    const level = rect.match(/\bdata-level="([0-4])"/)?.[1]
-    return level === undefined ? null : { date, level: Number(level), contributions: dailyContributionCount(markup, date) }
-  }).filter(day => day !== null).sort((a, b) => a.date.localeCompare(b.date))
-
-  if (!total || days.length < 365 || days.length > 371 || days.some((day, i) =>
-    i > 0 && Date.parse(day.date) - Date.parse(days[i - 1].date) !== 86400000)) return null
-
-  return { total: Number(total.replaceAll(",", "")), days, source: "github" as const }
+function contributionCount(value: string) {
+  const text = textContent(value)
+  if (/^no contributions?\b/i.test(text)) return 0
+  const match = text.match(/^([\d,]+)\s+contributions?\b/i)
+  if (!match) return undefined
+  const count = Number(match[1].replaceAll(",", ""))
+  return Number.isSafeInteger(count) && count >= 0 ? count : undefined
 }
 
-async function fetchCalendar() {
+function validDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const date = new Date(`${value}T00:00:00.000Z`)
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+}
+
+function validateDays(days: ContributionDay[]) {
+  if (days.length < 365 || days.length > 371) return false
+  if (days.some((day, index) => {
+    if (!validDate(day.date) || !Number.isInteger(day.level) || day.level < 0 || day.level > 4) return true
+    if (day.contributions !== undefined && (!Number.isSafeInteger(day.contributions) || day.contributions < 0)) return true
+    if (index === 0) return false
+    const previous = new Date(`${days[index - 1].date}T00:00:00.000Z`).getTime()
+    const current = new Date(`${day.date}T00:00:00.000Z`).getTime()
+    return current - previous !== 86_400_000
+  })) return false
+
+  return new Set(days.map(day => day.date)).size === days.length
+}
+
+function parseGitHubMarkup(markup: string): CalendarData | null {
+  const totalText = textContent(markup)
+  const totalMatch = totalText.match(/([\d,]+)\s+contributions?\s+in the last year/i)
+  if (!totalMatch) return null
+  const total = Number(totalMatch[1].replaceAll(",", ""))
+  if (!Number.isSafeInteger(total) || total < 0) return null
+
+  const tooltipById = new Map<string, string>()
+  for (const match of markup.matchAll(/<tool-tip\b([^>]*)>([\s\S]*?)<\/tool-tip>/gi)) {
+    const id = attribute(match[1], "for")
+    if (id) tooltipById.set(id, match[2])
+  }
+
+  const days: ContributionDay[] = []
+  const cellPattern = /<(?:rect|td)\b[^>]*\bdata-date=["']\d{4}-\d{2}-\d{2}["'][^>]*>/gi
+  for (const match of markup.matchAll(cellPattern)) {
+    const tag = match[0]
+    const date = attribute(tag, "data-date")
+    const levelValue = attribute(tag, "data-level")
+    if (!date || levelValue === undefined || !/^[0-4]$/.test(levelValue)) return null
+
+    const directCount = attribute(tag, "data-count") ?? attribute(tag, "aria-label")
+    const id = attribute(tag, "id")
+    const tooltip = id ? tooltipById.get(id) : undefined
+    const count = directCount === undefined ? (tooltip === undefined ? undefined : contributionCount(tooltip)) : contributionCount(directCount)
+    days.push({ date, level: Number(levelValue), ...(count === undefined ? {} : { contributions: count }) })
+  }
+
+  days.sort((left, right) => left.date.localeCompare(right.date))
+  if (!validateDays(days)) return null
+  if (days.every(day => day.contributions !== undefined) &&
+      days.reduce((sum, day) => sum + (day.contributions ?? 0), 0) !== total) return null
+
+  return { days, total, source: "github" }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+}
+
+async function fetchGitHubCalendar(): Promise<CalendarData> {
   let response: Response
   try {
-    response = await fetch("https://github.com/users/dnyanesh1011/contributions", {
-      headers: { "Accept-Language": "en-US" },
-      signal: AbortSignal.timeout(4500),
+    response = await fetch(`https://github.com/users/${USERNAME}/contributions`, {
+      headers: { "Accept-Language": "en-US", "User-Agent": "PersonalPortfolioContributionGraph/1.0" },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       cache: "no-store",
     })
   } catch (error) {
-    const reason = error instanceof Error &&
-      (error.name === "AbortError" || error.name === "TimeoutError") ? "timeout" : "network"
+    const reason = error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError")
+      ? "timeout"
+      : "network"
     throw new UpstreamUnavailableError(reason)
   }
 
@@ -79,28 +149,114 @@ async function fetchCalendar() {
     throw new UpstreamUnavailableError("read")
   }
 
-  const calendar = parseCalendar(markup)
+  const calendar = parseGitHubMarkup(markup)
   if (!calendar) throw new UpstreamUnavailableError("invalid_response")
   return calendar
 }
 
-export async function GET() {
-  if (!isCalendarDeployment()) {
-    return calendarResponse({ available: false, reason: "disabled" })
+async function fetchVerifiedFallbackCalendar(): Promise<CalendarData> {
+  let response: Response
+  try {
+    response = await fetch(`https://github-contributions-api.jogruber.de/v4/${USERNAME}?y=last`, {
+      headers: { Accept: "application/json", "User-Agent": "PersonalPortfolioContributionGraph/1.0" },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      cache: "no-store",
+    })
+  } catch (error) {
+    const reason = error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError")
+      ? "timeout"
+      : "network"
+    throw new UpstreamUnavailableError(reason)
+  }
+
+  if (!response.ok) throw new UpstreamUnavailableError("http", response.status)
+  const age = Number(response.headers.get("age"))
+  if (Number.isFinite(age) && age > 7_200) throw new UpstreamUnavailableError("stale_response")
+
+  let payload: unknown
+  try {
+    payload = await response.json()
+  } catch {
+    throw new UpstreamUnavailableError("read")
+  }
+
+  if (!isRecord(payload) || !isRecord(payload.total) || !Array.isArray(payload.contributions)) {
+    throw new UpstreamUnavailableError("invalid_response")
+  }
+  const total = payload.total.lastYear
+  if (typeof total !== "number" || !Number.isSafeInteger(total) || total < 0) {
+    throw new UpstreamUnavailableError("invalid_response")
+  }
+
+  const days: ContributionDay[] = []
+  for (const value of payload.contributions) {
+    if (!isRecord(value) || typeof value.date !== "string" ||
+        typeof value.count !== "number" || !Number.isSafeInteger(value.count) || value.count < 0 ||
+        typeof value.level !== "number" || !Number.isInteger(value.level) || value.level < 0 || value.level > 4) {
+      throw new UpstreamUnavailableError("invalid_response")
+    }
+    days.push({ date: value.date, level: value.level, contributions: value.count })
+  }
+
+  days.sort((left, right) => left.date.localeCompare(right.date))
+  if (!validateDays(days) || days.reduce((sum, day) => sum + (day.contributions ?? 0), 0) !== total) {
+    throw new UpstreamUnavailableError("invalid_response")
+  }
+
+  return { days, total, source: "github" }
+}
+
+async function fetchCalendar(): Promise<CalendarData> {
+  let githubReason = "internal_error"
+  try {
+    return await fetchGitHubCalendar()
+  } catch (error) {
+    githubReason = error instanceof UpstreamUnavailableError ? error.reason : "internal_error"
   }
 
   try {
-    return calendarResponse(await fetchCalendar())
+    return await fetchVerifiedFallbackCalendar()
   } catch (error) {
-    if (error instanceof UpstreamUnavailableError) {
-      console.warn("GitHub calendar upstream unavailable", {
-        reason: error.reason,
-        ...(error.status === undefined ? {} : { status: error.status }),
+    const fallbackReason = error instanceof UpstreamUnavailableError ? error.reason : "internal_error"
+    throw new CalendarUnavailableError(githubReason, fallbackReason)
+  }
+}
+
+async function getCalendar() {
+  if (cachedCalendar && cachedCalendar.expiresAt > Date.now()) return cachedCalendar.data
+  if (calendarRequest) return calendarRequest
+
+  calendarRequest = fetchCalendar()
+  try {
+    const data = await calendarRequest
+    cachedCalendar = { data, expiresAt: Date.now() + SUCCESS_CACHE_SECONDS * 1_000 }
+    return data
+  } finally {
+    calendarRequest = undefined
+  }
+}
+
+export async function GET() {
+  try {
+    return Response.json(await getCalendar(), {
+      headers: { "Cache-Control": `public, max-age=0, s-maxage=${SUCCESS_CACHE_SECONDS}` },
+    })
+  } catch (error) {
+    if (error instanceof CalendarUnavailableError) {
+      console.warn("GitHub calendar sources unavailable", {
+        github: error.githubReason,
+        fallback: error.fallbackReason,
       })
-      return calendarResponse({ available: false, reason: "upstream_unavailable" })
+      return Response.json({ available: false, reason: "upstream_unavailable" }, {
+        status: 503,
+        headers: { "Cache-Control": "no-store", "Retry-After": "30" },
+      })
     }
 
     console.error("GitHub calendar internal failure", error)
-    return calendarResponse({ available: false, reason: "internal_error" }, 500)
+    return Response.json({ available: false, reason: "internal_error" }, {
+      status: 500,
+      headers: { "Cache-Control": "no-store" },
+    })
   }
 }
