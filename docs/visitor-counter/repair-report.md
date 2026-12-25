@@ -1,51 +1,49 @@
 # Visitor Counter Repair Report
 
-## Confirmed root cause
+## Resolver
 
-Vercel Production has a complete Redis REST pair named `STORAGE_KV_REST_API_URL` and `STORAGE_KV_REST_API_TOKEN`. The deployed resolver recognized only the Upstash pair and the unprefixed KV pair. It therefore returned the safe `configuration` failure before opening a Redis connection. No Redis connection/authentication request was made by that deployment.
+The resolver accepts only complete URL/token pairs, trims values, and never combines a URL and token from different prefixes. Precedence is:
 
-The local Vercel CLI has no authenticated session, so project settings and function logs were not inspected. No environment file or credential value was read, printed, or logged.
+1. `PORTFOLIO_KV_REST_API_URL` + `PORTFOLIO_KV_REST_API_TOKEN`
+2. `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`
+3. `KV_REST_API_URL` + `KV_REST_API_TOKEN`
+4. `STORAGE_KV_REST_API_URL` + `STORAGE_KV_REST_API_TOKEN`
 
-## Resolver behavior
-
-The resolver accepts only complete URL/token pairs and trims both values. It never combines values across prefixes. Precedence is documented in code and is:
-
-1. `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`
-2. `KV_REST_API_URL` + `KV_REST_API_TOKEN`
-3. `STORAGE_KV_REST_API_URL` + `STORAGE_KV_REST_API_TOKEN`
-
-If none is complete, it throws the existing `VisitorStorageConfigurationError`. No credential values are included in errors or responses.
+The earlier three-pair order is preserved as fallback. If no complete pair exists, the resolver throws `VisitorStorageConfigurationError`. No environment values are logged or placed in reports or responses.
 
 ## Counting behavior preserved
 
-- The homepage obtains a stable UUID from browser local storage and sends it to `POST /api/visitors`.
-- The API validates that UUID and adds it to the existing Redis set `visitors:unique`.
-- A Redis Lua script performs `SADD` and `SCARD` atomically. Repeated requests with the same UUID remain idempotent.
-- Existing request timeouts, one retry, private success caching for GET, and no-store error responses remain in place.
-- Redis credentials remain server-side; no database or counting semantics were changed.
+- The homepage uses a stable browser UUID and sends it to `POST /api/visitors`.
+- Redis key `visitors:unique` remains unchanged.
+- A Lua script performs `SADD` and `SCARD` atomically. Duplicate UUID submissions remain idempotent.
+- The selected token must permit writes; the counter does not select or rely on a read-only token. No Redis database or stored counts are changed by this resolver edit.
+- Existing request timeouts, retries, and cache behavior remain unchanged.
 
-## Files changed for the naming fix
+## Changed files
 
-- `src/lib/visitors.ts` - added the STORAGE-prefixed pair after the existing Upstash and KV pairs in the documented precedence.
-- `tests/visitor-redis-config.test.mjs` - added Node built-in tests with synthetic environment values and a mocked Redis client; no real credentials or network requests.
-- `docs/visitor-counter/repair-report.md` - this report.
+- `src/lib/visitors.ts` - added the portfolio-specific pair at the top of the resolver precedence.
+- `tests/visitor-redis-config.test.mjs` - added synthetic-value tests for the new pair, incomplete/mixed pairs, and old fallback behavior.
+- `docs/visitor-counter/repair-report.md` - updated this report.
 
 ## Verification
 
-- Visitor tests (`node --test tests/visitor-redis-config.test.mjs`): 8 passed. Coverage includes the STORAGE, KV, and Upstash pairs; precedence; incomplete pairs; mixed-prefix rejection; safe configuration error; duplicate-ID idempotency; and a sanitized DNS-error category.
+- Visitor tests (`node --test tests/visitor-redis-config.test.mjs`): 9 passed. They cover the portfolio pair, all supported fallback pairs and precedence, incomplete/mixed pairs, safe configuration errors, idempotent counting, and sanitized DNS diagnostics.
 - TypeScript (`pnpm exec tsc --noEmit`): passed.
 - Targeted ESLint (`pnpm exec eslint src/lib/visitors.ts tests/visitor-redis-config.test.mjs`): passed.
 - Project lint (`pnpm lint`): passed.
-- Production build (`pnpm build`): passed; `/api/visitors` remains a dynamic Node.js route.
+- Production build (`pnpm build`): passed; the visitor route remains dynamic.
 - `git diff --check`: passed.
-- Browser automation availability: no Chrome/Chromium executable or Playwright command is installed in this environment.
 
-## Production status
+## Production and deployment status
 
-The naming fix commit `8bcfa5543ceb39c96f87bd81e7ef1095495329de` deployed successfully as Vercel deployment `HLJJXy9TMVgp6yzHVJAF4SLvqkUQ`. Its live GET `/api/visitors` changed from `reason: "configuration"` to `reason: "network"`, confirming that the STORAGE-prefixed pair is recognized and a Redis request is attempted.
+The last deployed diagnostic version (`498aa92`, Vercel deployment `Akvqbcp6E7QdkYk7Spo6okEiJRJh`) reported `reason: "dns"` from the live API. The `PORTFOLIO_KV_*` resolver update has not been staged, committed, pushed, or deployed, as requested. A browser automation tool is unavailable here.
 
-The sanitized network-cause diagnostic was deployed in commit `498aa92` as Vercel deployment `Akvqbcp6E7QdkYk7Spo6okEiJRJh`; Vercel reported completion. The live API now reports `reason: "dns"`. This indicates DNS resolution failure in the production Redis request. The safe category groups Node codes `ENOTFOUND` and `EAI_AGAIN`, so the exact subcode is not exposed. No URL, token, or error message is returned.
+Remaining steps after an explicitly authorized release:
 
-Live route checks returned HTTP 200 for `/`, `/api/calendar`, and `/movies`. Browser automation is unavailable, so the homepage counter's rendered value and client-side console were not inspected.
+1. Confirm the configured portfolio token is write-capable; do not substitute a read-only token.
+2. Commit and push the reviewed resolver, tests, and report to the production branch so the Git-connected Vercel deployment runs.
+3. Verify deployment completion, then call `GET /api/visitors` and require HTTP 200 with a real integer count and no `configuration` or network error.
+4. Verify one homepage visit displays that count and repeated requests using the same stable visitor ID do not increase it.
+5. Check `/api/calendar` and `/movies` remain available.
 
-**Production acceptance remains blocked:** `GET /api/visitors` returns HTTP 503 with `Cache-Control: private, no-store, max-age=0`; no persistent count has been returned. The Redis endpoint hostname in the existing Vercel Production URL needs to be checked for correctness and DNS reachability from Vercel. Do not share the URL or token in chat or commit them.
+No production success is claimed for this change until those live checks pass.

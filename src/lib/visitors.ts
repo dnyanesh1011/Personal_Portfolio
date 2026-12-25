@@ -63,9 +63,10 @@ export function resolveRedisCredentials(env: RedisEnvironment = process.env): Re
     return url && token ? { url, token } : undefined
   }
 
-  // Keep the established precedence, then try the Vercel Storage-prefixed pair:
-  // UPSTASH_REDIS_REST_* > KV_REST_API_* > STORAGE_KV_REST_API_*.
-  const credentials = pair('UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN')
+  // Prefer the portfolio-specific Vercel integration, then preserve the old fallback order:
+  // PORTFOLIO_KV_REST_API_* > UPSTASH_REDIS_REST_* > KV_REST_API_* > STORAGE_KV_REST_API_*.
+  const credentials = pair('PORTFOLIO_KV_REST_API_URL', 'PORTFOLIO_KV_REST_API_TOKEN')
+    ?? pair('UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN')
     ?? pair('KV_REST_API_URL', 'KV_REST_API_TOKEN')
     ?? pair('STORAGE_KV_REST_API_URL', 'STORAGE_KV_REST_API_TOKEN')
 

@@ -113,6 +113,16 @@ test('uses the complete STORAGE-prefixed pair when it is the only configured pai
   })
 })
 
+test('prefers the complete portfolio-specific pair when configured', async () => {
+  await assertSelectedPair({
+    PORTFOLIO_KV_REST_API_URL: 'https://portfolio.example.invalid',
+    PORTFOLIO_KV_REST_API_TOKEN: 'fake-portfolio-token',
+  }, {
+    url: 'https://portfolio.example.invalid',
+    token: 'fake-portfolio-token',
+  })
+})
+
 test('keeps the complete standard KV pair compatible', async () => {
   await assertSelectedPair({
     KV_REST_API_URL: 'https://kv.example.invalid',
@@ -133,8 +143,10 @@ test('keeps the complete Upstash pair compatible', async () => {
   })
 })
 
-test('preserves the documented precedence between complete pairs', () => {
+test('prefers the portfolio pair and preserves the existing fallback order', () => {
   const visitors = loadVisitors({
+    PORTFOLIO_KV_REST_API_URL: 'https://portfolio.example.invalid',
+    PORTFOLIO_KV_REST_API_TOKEN: 'fake-portfolio-token',
     UPSTASH_REDIS_REST_URL: 'https://upstash.example.invalid',
     UPSTASH_REDIS_REST_TOKEN: 'fake-upstash-token',
     KV_REST_API_URL: 'https://kv.example.invalid',
@@ -144,12 +156,35 @@ test('preserves the documented precedence between complete pairs', () => {
   })
 
   const credentials = visitors.api.resolveRedisCredentials()
-  assert.equal(credentials.url, 'https://upstash.example.invalid')
-  assert.equal(credentials.token, 'fake-upstash-token')
+  assert.equal(credentials.url, 'https://portfolio.example.invalid')
+  assert.equal(credentials.token, 'fake-portfolio-token')
+
+  const existingFallback = loadVisitors({
+    UPSTASH_REDIS_REST_URL: 'https://upstash.example.invalid',
+    UPSTASH_REDIS_REST_TOKEN: 'fake-upstash-token',
+    KV_REST_API_URL: 'https://kv.example.invalid',
+    KV_REST_API_TOKEN: 'fake-kv-token',
+    STORAGE_KV_REST_API_URL: 'https://storage.example.invalid',
+    STORAGE_KV_REST_API_TOKEN: 'fake-storage-token',
+  })
+  const existingFallbackCredentials = existingFallback.api.resolveRedisCredentials()
+  assert.equal(existingFallbackCredentials.url, 'https://upstash.example.invalid')
+  assert.equal(existingFallbackCredentials.token, 'fake-upstash-token')
+
+  const fallback = loadVisitors({
+    PORTFOLIO_KV_REST_API_URL: 'https://portfolio.example.invalid',
+    STORAGE_KV_REST_API_URL: 'https://storage.example.invalid',
+    STORAGE_KV_REST_API_TOKEN: 'fake-storage-token',
+  })
+  const fallbackCredentials = fallback.api.resolveRedisCredentials()
+  assert.equal(fallbackCredentials.url, 'https://storage.example.invalid')
+  assert.equal(fallbackCredentials.token, 'fake-storage-token')
 })
 
 test('rejects incomplete pairs instead of borrowing a token from another prefix', async () => {
   const incompletePairs = [
+    { PORTFOLIO_KV_REST_API_URL: 'https://portfolio.example.invalid' },
+    { PORTFOLIO_KV_REST_API_TOKEN: 'fake-portfolio-token' },
     { STORAGE_KV_REST_API_URL: 'https://storage.example.invalid' },
     { STORAGE_KV_REST_API_TOKEN: 'fake-storage-token' },
     { KV_REST_API_URL: 'https://kv.example.invalid' },
@@ -167,8 +202,8 @@ test('rejects incomplete pairs instead of borrowing a token from another prefix'
   }
 
   const mixedPrefixes = loadVisitors({
-    STORAGE_KV_REST_API_URL: 'https://storage.example.invalid',
-    KV_REST_API_TOKEN: 'fake-kv-token',
+    PORTFOLIO_KV_REST_API_URL: 'https://portfolio.example.invalid',
+    STORAGE_KV_REST_API_TOKEN: 'fake-storage-token',
   })
   await assert.rejects(
     mixedPrefixes.api.getVisitorStats(),
