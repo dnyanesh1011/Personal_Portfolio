@@ -23,6 +23,7 @@ const description = "Mobile, desktop and web projects by Dnyaneshwar Fulsundar, 
 export const metadata: Metadata = {
   metadataBase: site,
   title, description,
+  verification: { google: "JbIHpwjQzVMpewT8sYTDUaRXOzdyUdexe1HMiJQVjgQ" },
   openGraph: { title, description, type: "website" },
   twitter: { card: "summary_large_image", title, description },
 }
