@@ -3,8 +3,8 @@ import { ContactForm } from "./ContactForm"
 import { createPageMetadata } from "@/lib/page-metadata"
 
 export const metadata = createPageMetadata({
-  title: "Contact | Dnyaneshwar Fulsundar",
-  description: "Contact Dnyaneshwar Fulsundar about software engineering roles, projects and collaboration.",
+  title: "Contact | Dnyanesh Fulsundar",
+  description: "Get in touch about software engineering roles, projects, and collaboration.",
   path: "/contact",
 })
 

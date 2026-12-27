@@ -4,8 +4,8 @@ import { RouteFrame } from "@/components/RouteFrame"
 import { createPageMetadata } from "@/lib/page-metadata"
 
 export const metadata = createPageMetadata({
-  title: "Projects | Dnyaneshwar Fulsundar",
-  description: "Selected mobile, desktop and web projects by Dnyaneshwar Fulsundar, with engineering notes and implementation details.",
+  title: "Projects | Dnyanesh Fulsundar",
+  description: "Selected mobile, desktop, and web projects with engineering notes and implementation details.",
   path: "/projects",
 })
 
