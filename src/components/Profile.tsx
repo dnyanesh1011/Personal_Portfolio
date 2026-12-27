@@ -131,7 +131,7 @@ export function Profile() {
 	S8.79,6.44,7.89,7.34s-1.61,1.97-2.15,3.21S4.94,13.09,4.94,14.44z"/>
         </svg>
       </button>
-      <h1>Dnyaneshwar Fulsundar</h1>
+      <h1>Dnyanesh Fulsundar</h1>
       <Designation/>
       <p className="profile-meta">Computer Engineering · Final year</p>
     </div>

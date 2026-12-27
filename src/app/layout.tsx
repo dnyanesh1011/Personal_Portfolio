@@ -18,14 +18,33 @@ import { SpeedInsights } from "@vercel/speed-insights/next"
 
 const inter = localFont({ src: "../fonts/inter.woff2", weight: "100 900" })
 const serif = localFont({ src: "../fonts/instrument.woff2", variable: "--display" })
-const title = "Dnyaneshwar Fulsundar | Software Engineer"
-const description = "Mobile, desktop and web projects by Dnyaneshwar Fulsundar, including Finote’s transaction handling and TDrive’s Android backup engine."
+const title = "Dnyanesh Fulsundar | Software Engineer"
+const description = "Dnyanesh Fulsundar is a software engineer building mobile, desktop, and web projects, including Finote’s transaction handling and TDrive’s Android backup engine."
+const socialImage = new URL("/opengraph-image.jpg", site).href
 export const metadata: Metadata = {
   metadataBase: site,
   title, description,
   verification: { google: "JbIHpwjQzVMpewT8sYTDUaRXOzdyUdexe1HMiJQVjgQ" },
-  openGraph: { title, description, type: "website" },
-  twitter: { card: "summary_large_image", title, description },
+  openGraph: {
+    title,
+    description,
+    type: "website",
+    url: site?.href,
+    siteName: "Dnyanesh Fulsundar",
+    locale: "en_US",
+    images: [{
+      url: socialImage,
+      width: 1200,
+      height: 630,
+      alt: "Dnyanesh Fulsundar | Software Engineer",
+    }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [socialImage],
+  },
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {

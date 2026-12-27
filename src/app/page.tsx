@@ -12,10 +12,12 @@ import { work } from "@/data/work"
 import { HapticLink } from "@/components/HapticLink"
 import { HapticAnchor } from "@/components/HapticAnchor"
 import { SessionQuote } from "@/components/SessionQuote"
+import { JsonLd } from "@/lib/structured-data"
+import { site } from "@/lib/site"
 
 export const metadata = createPageMetadata({
-  title: "Dnyaneshwar Fulsundar | Software Engineer",
-  description: "Mobile, desktop and web projects by Dnyaneshwar Fulsundar, including Finote’s transaction handling and TDrive’s Android backup engine.",
+  title: "Dnyanesh Fulsundar | Software Engineer",
+  description: "Dnyanesh Fulsundar is a software engineer building mobile, desktop, and web projects, including Finote’s transaction handling and TDrive’s Android backup engine.",
   path: "/",
 })
 
@@ -31,6 +33,39 @@ export default function Home() {
 
 
     <main className="frame sequence" id="main">
+      {site && <JsonLd data={{
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": new URL("/#website", site).href,
+            url: site.href,
+            name: "Dnyanesh Fulsundar",
+            description: "Dnyanesh Fulsundar is a software engineer building mobile, desktop, and web projects, including Finote’s transaction handling and TDrive’s Android backup engine.",
+            inLanguage: "en",
+          },
+          {
+            "@type": "Person",
+            "@id": new URL("/#person", site).href,
+            name: "Dnyanesh Fulsundar",
+            url: new URL("/", site).href,
+            jobTitle: "Software Engineer",
+            sameAs: [
+              "https://github.com/dnyanesh1011",
+              "https://www.linkedin.com/in/dnyaneshfulsundar/",
+              "https://x.com/dnyaanaa",
+            ],
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": new URL("/#profile", site).href,
+            url: new URL("/", site).href,
+            name: "Dnyanesh Fulsundar | Software Engineer",
+            mainEntity: { "@id": new URL("/#person", site).href },
+            isPartOf: { "@id": new URL("/#website", site).href },
+          },
+        ],
+      }} />}
       <Banner/>
       <Profile/>
       <section id="about">

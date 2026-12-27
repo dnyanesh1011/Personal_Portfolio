@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const item = work.find(entry => entry.id === id)
   return item ? createPageMetadata({
-    title: item.title + " | Dnyaneshwar Fulsundar",
+    title: item.title + " | Dnyanesh Fulsundar",
     description: item.summary,
     path: "/projects/" + item.id,
   }) : {}

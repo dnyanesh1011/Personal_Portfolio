@@ -13,7 +13,6 @@ const config: NextConfig = {
   },
   async redirects() {
     return [
-      { source: "/blogs/:path+", destination: "/", permanent: false },
       { source: "/sponsors", destination: "/", permanent: false },
       { source: "/books", destination: "/movies", permanent: false },
       { source: "/favourites", destination: "/", permanent: false },

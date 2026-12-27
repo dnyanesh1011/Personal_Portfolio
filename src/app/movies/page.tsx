@@ -8,8 +8,8 @@ import "./movies.css"
 export const dynamic = "force-dynamic"
 
 export const metadata = createPageMetadata({
-  title: "Movies | Dnyaneshwar Fulsundar",
-  description: "Movie notes and recommendations from Dnyaneshwar Fulsundar.",
+  title: "Movies | Dnyanesh Fulsundar",
+  description: "A personal catalogue of movie notes and recommendations.",
   path: "/movies",
   noindex: true,
 })
